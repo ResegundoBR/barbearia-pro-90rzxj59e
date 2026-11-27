@@ -43,7 +43,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet'
+import { Sheet, SheetContent, SheetTrigger, SheetClose, SheetTitle } from '@/components/ui/sheet'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -273,6 +273,94 @@ export default function Layout() {
 
   useRealtime('appointments', debouncedLoadAlerts)
 
+  const hasAlerts = expiringPackages.length > 0 || notifications.length > 0
+
+  const notificationsPanel = (
+    <div className="space-y-4 max-h-[300px] overflow-y-auto">
+      <div className="flex items-center justify-between">
+        <h4 className="font-semibold text-sm">Notificações</h4>
+        {notifications.length > 0 && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-auto p-1 text-xs text-muted-foreground"
+            onClick={async () => {
+              try {
+                await Promise.all(
+                  notifications.map((n) =>
+                    pb.collection('notifications').update(n.id, { is_read: true }),
+                  ),
+                )
+                setNotifications([])
+              } catch (err) {
+                console.error(err)
+              }
+            }}
+          >
+            Marcar todas como lidas
+          </Button>
+        )}
+      </div>
+
+      {notifications.map((n) => (
+        <div
+          key={n.id}
+          className="p-3 bg-muted/30 border rounded-md relative flex items-start justify-between group cursor-pointer hover:bg-muted/50 transition-colors"
+          onClick={(e) => handleNotificationClick(e, n.id)}
+        >
+          <div className="pr-6">
+            <p className="text-sm font-bold text-primary">{n.title}</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{n.message}</p>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-6 absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+            onClick={(e) => markNotificationAsRead(e, n.id)}
+            aria-label={`Marcar como lida: ${n.title}`}
+          >
+            <Check className="size-4 text-emerald-500" />
+          </Button>
+        </div>
+      ))}
+
+      {expiringPackages.length > 0 && (
+        <div
+          className="p-3 bg-amber-500/10 text-amber-600 rounded-md cursor-pointer hover:bg-amber-500/20 transition-colors"
+          onClick={() => setIsPackagesModalOpen(true)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              setIsPackagesModalOpen(true)
+            }
+          }}
+        >
+          <p className="text-sm font-bold flex items-center gap-2">
+            <Package className="size-4" /> Pacotes Vencendo ({expiringPackages.length})
+          </p>
+          <p className="text-xs mt-1">Existem clientes com apenas 1 uso restante.</p>
+        </div>
+      )}
+
+      {notifications.length === 0 && expiringPackages.length === 0 && (
+        <p className="text-sm text-muted-foreground">Nenhuma notificação no momento.</p>
+      )}
+    </div>
+  )
+
+  const organizationBadge = organization && !businessName && (
+    <span
+      className={cn(
+        'text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider whitespace-nowrap',
+        isLab ? 'bg-amber-500 text-amber-950' : 'bg-primary/10 text-primary',
+      )}
+    >
+      {isLab ? 'LABORATÓRIO' : orgName}
+    </span>
+  )
+
   return (
     <SidebarProvider>
       <Sidebar variant="inset" className="hidden md:flex">
@@ -293,20 +381,22 @@ export default function Layout() {
               {businessName}
             </div>
           )}
-          {organization && !businessName && (
-            <div className="flex items-center">
-              {isLab ? (
-                <span className="text-[10px] font-bold bg-amber-500 text-amber-950 px-2 py-0.5 rounded-md uppercase tracking-wider whitespace-nowrap">
-                  LABORATÓRIO
-                </span>
-              ) : (
-                <span className="text-[10px] font-bold bg-primary/10 text-primary px-2 py-0.5 rounded-md uppercase tracking-wider whitespace-nowrap">
-                  {orgName}
-                </span>
-              )}
-            </div>
-          )}
+          {organizationBadge}
         </SidebarHeader>
+
+        {/* Busca global (antes na barra superior removida) */}
+        <div className="px-4 pb-2">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+            <Input
+              type="search"
+              placeholder="Buscar..."
+              aria-label="Buscar"
+              className="pl-9 bg-background border-border min-h-[40px]"
+            />
+          </div>
+        </div>
+
         <SidebarContent>
           <SidebarGroup>
             <SidebarGroupContent>
@@ -330,6 +420,47 @@ export default function Layout() {
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
+
+        {/* Plano, organização e notificações (antes na barra superior removida) */}
+        <div className="px-4 pb-2 flex items-center justify-between gap-2">
+          <Select value={currentPlan} onValueChange={updateTier}>
+            <SelectTrigger
+              aria-label={`Plano atual: ${currentPlan}. Alterar plano`}
+              className="w-[130px] h-9 bg-secondary/50 text-xs border-dashed"
+            >
+              <Crown className="size-3 mr-1 text-primary" />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent side="top">
+              <SelectItem value="Free">Plano Free</SelectItem>
+              <SelectItem value="Basic">Plano Basic</SelectItem>
+              <SelectItem value="Pro">Plano Pro</SelectItem>
+              <SelectItem value="Platinum">Plano Platinum</SelectItem>
+            </SelectContent>
+          </Select>
+          {organization && !businessName && organizationBadge}
+        </div>
+
+        <div className="px-4 pb-4">
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                className="w-full justify-between h-9 relative"
+                aria-label={`Notificações${hasAlerts ? ' (há novas notificações)' : ''}`}
+              >
+                <span className="flex items-center gap-2 text-sm">
+                  <Bell className="size-4" /> Notificações
+                </span>
+                {hasAlerts && <span className="size-2 bg-destructive rounded-full animate-pulse" />}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="start" className="w-80 p-4">
+              {notificationsPanel}
+            </PopoverContent>
+          </Popover>
+        </div>
+
         <SidebarFooter className="border-t border-border p-4 flex flex-col gap-4">
           {user && (
             <div className="flex items-center gap-3">
@@ -368,278 +499,181 @@ export default function Layout() {
       </Sidebar>
 
       <SidebarInset className="h-[100dvh] flex flex-col overflow-hidden">
-        <header className="flex h-16 shrink-0 items-center gap-2 sm:gap-4 border-b border-border bg-card/50 backdrop-blur px-4 sm:px-6 shadow-sm z-10">
-          <SidebarTrigger className="-ml-2 hidden md:flex min-h-[44px] min-w-[44px]" />
-
-          <div className="md:hidden flex items-center gap-2">
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="-ml-2 min-h-[44px] min-w-[44px]">
-                  <Menu className="size-5" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="w-[280px] p-0 flex flex-col">
-                <div className="p-4 border-b flex flex-col items-start gap-1">
-                  <div className="flex items-center gap-3">
-                    {logoUrl ? (
-                      <img
-                        src={logoUrl}
-                        alt={businessName || 'Barbearia Pro'}
-                        className="h-8 max-w-[150px] object-contain drop-shadow-md"
-                      />
-                    ) : (
-                      <span className="font-bold tracking-tight text-primary">BARBEARIA PRO</span>
-                    )}
-                  </div>
-                  {businessName && (
-                    <div className="text-sm font-semibold text-muted-foreground mt-1">
-                      {businessName}
-                    </div>
-                  )}
-                  {organization && !businessName && (
-                    <div className="flex items-center">
-                      {isLab ? (
-                        <span className="text-[10px] font-bold bg-amber-500 text-amber-950 px-2 py-0.5 rounded-md uppercase tracking-wider whitespace-nowrap">
-                          LABORATÓRIO
-                        </span>
-                      ) : (
-                        <span className="text-[10px] font-bold bg-primary/10 text-primary px-2 py-0.5 rounded-md uppercase tracking-wider whitespace-nowrap">
-                          {orgName}
-                        </span>
-                      )}
-                    </div>
+        {/* Barra superior removida: o conteúdo sobe e ocupa essa altura. */}
+        <div className="md:hidden flex items-center p-3 border-b border-border">
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="-ml-2 min-h-[44px] min-w-[44px]"
+                aria-label="Abrir menu"
+              >
+                <Menu className="size-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent
+              side="left"
+              className="w-[280px] p-0 flex flex-col"
+              aria-describedby={undefined}
+            >
+              <SheetTitle className="sr-only">Menu</SheetTitle>
+              <div className="p-4 border-b flex flex-col items-start gap-1">
+                <div className="flex items-center gap-3">
+                  {logoUrl ? (
+                    <img
+                      src={logoUrl}
+                      alt={businessName || 'Barbearia Pro'}
+                      className="h-8 max-w-[150px] object-contain drop-shadow-md"
+                    />
+                  ) : (
+                    <span className="font-bold tracking-tight text-primary">BARBEARIA PRO</span>
                   )}
                 </div>
-                <ScrollArea className="flex-1">
-                  <div className="flex flex-col gap-1 p-2">
-                    {navItems.map((item) => {
-                      const isActive =
-                        location.pathname === item.url ||
-                        (item.url !== '/' && location.pathname.startsWith(item.url))
-                      return (
-                        <SheetClose asChild key={item.title}>
-                          <Link
-                            to={item.url}
-                            className={cn(
-                              'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-                              isActive
-                                ? 'bg-primary/10 text-primary'
-                                : 'hover:bg-muted text-muted-foreground',
-                            )}
-                          >
-                            <item.icon className="size-4" />
-                            {item.title}
-                          </Link>
-                        </SheetClose>
-                      )
-                    })}
-                  </div>
-                </ScrollArea>
-                <div className="p-4 border-t flex flex-col gap-4">
-                  {user && (
-                    <div className="flex items-center gap-3">
-                      <Avatar className="h-9 w-9">
-                        <AvatarImage
-                          src={user.avatar ? pb.files.getURL(user, user.avatar) : undefined}
-                          alt={user.name}
-                        />
-                        <AvatarFallback className="bg-primary/10 text-primary font-bold">
-                          {(user.name?.charAt(0) || 'U').toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex flex-col overflow-hidden">
-                        <span className="text-sm font-medium truncate">
-                          {user.name} {user.surname}
-                        </span>
-                        <span className="text-xs text-muted-foreground truncate">
-                          {user.email || user.access_level}
-                        </span>
-                      </div>
-                    </div>
-                  )}
-                  <Button
-                    variant="ghost"
-                    className="w-full justify-start text-destructive hover:bg-destructive/10 hover:text-destructive"
-                    onClick={handleSignOut}
-                  >
-                    <LogOut className="size-4 mr-2" />
-                    Sair
-                  </Button>
-                </div>
-              </SheetContent>
-            </Sheet>
-            <div className="text-primary font-bold flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-              <div className="flex items-center gap-2">
-                {logoUrl ? (
-                  <img
-                    src={logoUrl}
-                    alt={businessName || 'Barbearia Pro'}
-                    className="h-8 max-w-[120px] object-contain drop-shadow-md hidden sm:block"
-                  />
-                ) : (
-                  <span className="text-lg tracking-tight hidden sm:block">BARBEARIA PRO</span>
-                )}
                 {businessName && (
-                  <span className="text-sm font-semibold text-muted-foreground hidden sm:block ml-2 border-l pl-2">
+                  <div className="text-sm font-semibold text-muted-foreground mt-1">
                     {businessName}
-                  </span>
+                  </div>
                 )}
-                <span className="text-xs border border-primary/20 px-1.5 py-0.5 rounded-md bg-primary/5 ml-2">
-                  {currentPlan}
-                </span>
+                {organization && !businessName && (
+                  <div className="flex items-center">{organizationBadge}</div>
+                )}
               </div>
 
-              {organization && !businessName && (
-                <div className="flex items-center">
-                  {isLab ? (
-                    <span className="text-[10px] font-bold bg-amber-500 text-amber-950 px-2 py-0.5 rounded-md uppercase tracking-wider whitespace-nowrap">
-                      LABORATÓRIO
-                    </span>
-                  ) : (
-                    <span className="text-[10px] font-bold bg-primary/10 text-primary px-2 py-0.5 rounded-md uppercase tracking-wider whitespace-nowrap hidden sm:inline-block">
-                      {orgName}
-                    </span>
-                  )}
+              {/* Busca global (antes na barra superior removida) */}
+              <div className="px-4 pt-3">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                  <Input
+                    type="search"
+                    placeholder="Buscar..."
+                    aria-label="Buscar"
+                    className="pl-9 bg-background border-border min-h-[44px]"
+                  />
                 </div>
-              )}
-            </div>
-          </div>
+              </div>
 
-          <div className="flex-1 flex items-center max-w-md relative ml-2 md:ml-0">
-            <Search className="absolute left-3 size-4 text-muted-foreground" />
-            <Input
-              placeholder="Buscar..."
-              className="pl-9 bg-background border-border min-h-[44px]"
-            />
-          </div>
+              <ScrollArea className="flex-1">
+                <div className="flex flex-col gap-1 p-2">
+                  {navItems.map((item) => {
+                    const isActive =
+                      location.pathname === item.url ||
+                      (item.url !== '/' && location.pathname.startsWith(item.url))
+                    return (
+                      <SheetClose asChild key={item.title}>
+                        <Link
+                          to={item.url}
+                          className={cn(
+                            'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                            isActive
+                              ? 'bg-primary/10 text-primary'
+                              : 'hover:bg-muted text-muted-foreground',
+                          )}
+                        >
+                          <item.icon className="size-4" />
+                          {item.title}
+                        </Link>
+                      </SheetClose>
+                    )
+                  })}
+                </div>
+              </ScrollArea>
 
-          <div className="flex items-center gap-2 sm:gap-3 ml-auto">
-            <Select value={currentPlan} onValueChange={updateTier}>
-              <SelectTrigger className="w-[110px] sm:w-[130px] h-9 bg-secondary/50 text-xs border-dashed min-h-[44px]">
-                <Crown className="size-3 mr-1 text-primary" />
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Free">Plano Free</SelectItem>
-                <SelectItem value="Basic">Plano Basic</SelectItem>
-                <SelectItem value="Pro">Plano Pro</SelectItem>
-                <SelectItem value="Platinum">Plano Platinum</SelectItem>
-              </SelectContent>
-            </Select>
+              {/* Plano, organização e notificações (antes na barra superior removida) */}
+              <div className="px-4 pb-2 flex items-center justify-between gap-2">
+                <Select value={currentPlan} onValueChange={updateTier}>
+                  <SelectTrigger
+                    aria-label={`Plano atual: ${currentPlan}. Alterar plano`}
+                    className="w-[130px] h-9 bg-secondary/50 text-xs border-dashed min-h-[44px]"
+                  >
+                    <Crown className="size-3 mr-1 text-primary" />
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent side="top">
+                    <SelectItem value="Free">Plano Free</SelectItem>
+                    <SelectItem value="Basic">Plano Basic</SelectItem>
+                    <SelectItem value="Pro">Plano Pro</SelectItem>
+                    <SelectItem value="Platinum">Plano Platinum</SelectItem>
+                  </SelectContent>
+                </Select>
+                {organization && !businessName && organizationBadge}
+              </div>
 
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button variant="ghost" size="icon" className="relative min-h-[44px] min-w-[44px]">
-                  <Bell className="size-5" />
-                  {(expiringPackages.length > 0 || notifications.length > 0) && (
-                    <span className="absolute top-2 right-2 size-2 bg-destructive rounded-full animate-pulse"></span>
-                  )}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent align="end" className="w-80 p-4">
-                <div className="space-y-4 max-h-[300px] overflow-y-auto">
-                  <div className="flex items-center justify-between">
-                    <h4 className="font-semibold text-sm">Notificações</h4>
-                    {notifications.length > 0 && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-auto p-1 text-xs text-muted-foreground"
-                        onClick={async () => {
-                          try {
-                            await Promise.all(
-                              notifications.map((n) =>
-                                pb.collection('notifications').update(n.id, { is_read: true }),
-                              ),
-                            )
-                            setNotifications([])
-                          } catch (err) {
-                            console.error(err)
-                          }
-                        }}
-                      >
-                        Marcar todas como lidas
-                      </Button>
-                    )}
+              <div className="px-4 pb-3">
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className="w-full justify-between h-10 relative"
+                      aria-label={`Notificações${hasAlerts ? ' (há novas notificações)' : ''}`}
+                    >
+                      <span className="flex items-center gap-2 text-sm">
+                        <Bell className="size-4" /> Notificações
+                      </span>
+                      {hasAlerts && (
+                        <span className="size-2 bg-destructive rounded-full animate-pulse" />
+                      )}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent align="start" className="w-[268px] p-4" style={{ zIndex: 9999 }}>
+                    {notificationsPanel}
+                  </PopoverContent>
+                </Popover>
+              </div>
+
+              <div className="p-4 border-t flex flex-col gap-4">
+                {user && (
+                  <div className="flex items-center gap-3">
+                    <Avatar className="h-9 w-9">
+                      <AvatarImage
+                        src={user.avatar ? pb.files.getURL(user, user.avatar) : undefined}
+                        alt={user.name}
+                      />
+                      <AvatarFallback className="bg-primary/10 text-primary font-bold">
+                        {(user.name?.charAt(0) || 'U').toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex flex-col overflow-hidden">
+                      <span className="text-sm font-medium truncate">
+                        {user.name} {user.surname}
+                      </span>
+                      <span className="text-xs text-muted-foreground truncate">
+                        {user.email || user.access_level}
+                      </span>
+                    </div>
                   </div>
-
-                  {notifications.map((n) => (
-                    <div
-                      key={n.id}
-                      className="p-3 bg-muted/30 border rounded-md relative flex items-start justify-between group cursor-pointer hover:bg-muted/50 transition-colors"
-                      onClick={(e) => handleNotificationClick(e, n.id)}
-                    >
-                      <div className="pr-6">
-                        <p className="text-sm font-bold text-primary">{n.title}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">{n.message}</p>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-6 absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
-                        onClick={(e) => markNotificationAsRead(e, n.id)}
-                        title="Marcar como lida"
-                      >
-                        <Check className="size-4 text-emerald-500" />
-                      </Button>
-                    </div>
-                  ))}
-
-                  {expiringPackages.length > 0 && (
-                    <div
-                      className="p-3 bg-amber-500/10 text-amber-600 rounded-md cursor-pointer hover:bg-amber-500/20 transition-colors"
-                      onClick={() => setIsPackagesModalOpen(true)}
-                    >
-                      <p className="text-sm font-bold flex items-center gap-2">
-                        <Package className="size-4" /> Pacotes Vencendo ({expiringPackages.length})
-                      </p>
-                      <p className="text-xs mt-1">Existem clientes com apenas 1 uso restante.</p>
-                    </div>
-                  )}
-
-                  {notifications.length === 0 && expiringPackages.length === 0 && (
-                    <p className="text-sm text-muted-foreground">Nenhuma notificação no momento.</p>
-                  )}
-                </div>
-              </PopoverContent>
-            </Popover>
-
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
+                )}
                 <Button
                   variant="ghost"
-                  size="icon"
-                  className="hidden sm:flex min-h-[44px] min-w-[44px]"
-                >
-                  <UserCircle className="size-6" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => setIsProfileOpen(true)} className="cursor-pointer">
-                  <UserCircle className="mr-2 size-4" />
-                  Meu Perfil
-                </DropdownMenuItem>
-                {canAccessSettings && (
-                  <DropdownMenuItem asChild>
-                    <Link to="/settings" className="cursor-pointer w-full flex items-center">
-                      <Settings className="mr-2 size-4" />
-                      Configurações
-                    </Link>
-                  </DropdownMenuItem>
-                )}
-                <DropdownMenuItem
+                  className="w-full justify-start text-destructive hover:bg-destructive/10 hover:text-destructive"
                   onClick={handleSignOut}
-                  className="cursor-pointer text-destructive focus:text-destructive"
                 >
-                  <LogOut className="mr-2 size-4" />
+                  <LogOut className="size-4 mr-2" />
                   Sair
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                </Button>
+              </div>
+            </SheetContent>
+          </Sheet>
+          <div className="flex items-center gap-2 min-w-0">
+            {logoUrl ? (
+              <img
+                src={logoUrl}
+                alt={businessName || 'Barbearia Pro'}
+                className="h-7 max-w-[120px] object-contain drop-shadow-md"
+              />
+            ) : (
+              <span className="text-base font-bold tracking-tight text-primary">BARBEARIA PRO</span>
+            )}
+            {businessName && (
+              <span className="text-sm font-semibold text-muted-foreground truncate">
+                {businessName}
+              </span>
+            )}
           </div>
-        </header>
+          <span className="ml-auto text-xs border border-primary/20 px-1.5 py-0.5 rounded-md bg-primary/5">
+            {currentPlan}
+          </span>
+        </div>
 
         <Dialog open={isProfileOpen} onOpenChange={setIsProfileOpen}>
           <DialogContent className="max-w-md">

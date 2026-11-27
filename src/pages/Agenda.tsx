@@ -53,8 +53,15 @@ import {
   User,
   Scissors,
   CalendarDays,
+  MoreVertical,
 } from 'lucide-react'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import {
   getBarbers,
   getAppointments,
@@ -2349,29 +2356,75 @@ export default function Agenda() {
   }
 
   return (
-    <div className="h-[calc(100vh-10rem)] md:h-[calc(100vh-8rem)] flex flex-col space-y-4 max-w-7xl mx-auto animate-fade-in">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <h2 className="text-2xl font-bold tracking-tight hidden md:block">Agenda</h2>
-          <div className="flex items-center gap-2">
+    <div className="h-[calc(100dvh-6.5rem)] md:h-[calc(100dvh-7rem)] flex flex-col space-y-4 max-w-7xl mx-auto animate-fade-in">
+      {/* Cabeçalho: no mobile em duas linhas compactas, no desktop em uma linha */}
+      <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-4">
+        {/* Linha 1 (mobile) / esquerda (desktop): título + navegação + Agendar */}
+        <div className="flex items-center gap-2 md:gap-4 min-w-0">
+          <h2 className="text-2xl font-bold tracking-tight hidden md:block shrink-0">Agenda</h2>
+          <div className="flex items-center gap-1.5 md:gap-2 min-w-0">
             <Button variant="outline" size="sm" onClick={() => setSelectedDate(new Date())}>
               Hoje
             </Button>
             <div className="flex items-center">
-              <Button variant="ghost" size="icon" className="size-8" onClick={navigatePrev}>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8"
+                aria-label="Período anterior"
+                onClick={navigatePrev}
+              >
                 <ChevronLeft className="size-4" />
               </Button>
-              <Button variant="ghost" size="icon" className="size-8" onClick={navigateNext}>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8"
+                aria-label="Próximo período"
+                onClick={navigateNext}
+              >
                 <ChevronRight className="size-4" />
               </Button>
             </div>
-            <span className="text-base font-medium capitalize ml-2">{headerLabel}</span>
+            <span className="text-sm md:text-base font-medium capitalize truncate">
+              {headerLabel}
+            </span>
           </div>
+          <Button onClick={() => handleOpen()} className="gap-2 shrink-0 ml-auto md:ml-0">
+            <Plus className="size-4" /> <span className="hidden sm:inline">Agendar</span>
+          </Button>
         </div>
 
-        <div className="flex items-center gap-3 overflow-x-auto pb-1 md:pb-0">
+        {/* Linha 2 (mobile) / direita (desktop): visualização, filtro e Bloquear */}
+        <div className="flex items-center gap-2 md:gap-3 overflow-x-auto pb-1 md:pb-0">
+          <Tabs
+            value={view}
+            onValueChange={(v) => setView(v as any)}
+            className="w-[144px] md:w-[200px] shrink-0"
+          >
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="day">Dia</TabsTrigger>
+              <TabsTrigger value="week">Sem</TabsTrigger>
+              <TabsTrigger value="month">Mês</TabsTrigger>
+            </TabsList>
+          </Tabs>
+
+          <Tabs
+            value={agendaFormat}
+            onValueChange={(v) => setAgendaFormat(v as any)}
+            className="w-[104px] md:w-[140px] shrink-0"
+          >
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="grid">Grid</TabsTrigger>
+              <TabsTrigger value="list">Lista</TabsTrigger>
+            </TabsList>
+          </Tabs>
+
           <Select value={barberFilter} onValueChange={setBarberFilter}>
-            <SelectTrigger className="w-[160px] h-9 shrink-0">
+            <SelectTrigger
+              aria-label="Filtrar por profissional"
+              className="w-[140px] md:w-[160px] h-9 shrink-0"
+            >
               <SelectValue placeholder="Profissional" />
             </SelectTrigger>
             <SelectContent>
@@ -2384,29 +2437,7 @@ export default function Agenda() {
             </SelectContent>
           </Select>
 
-          <Tabs
-            value={view}
-            onValueChange={(v) => setView(v as any)}
-            className="w-[160px] md:w-[200px] shrink-0"
-          >
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="day">Dia</TabsTrigger>
-              <TabsTrigger value="week">Sem</TabsTrigger>
-              <TabsTrigger value="month">Mês</TabsTrigger>
-            </TabsList>
-          </Tabs>
-
-          <Tabs
-            value={agendaFormat}
-            onValueChange={(v) => setAgendaFormat(v as any)}
-            className="w-[120px] md:w-[140px] shrink-0"
-          >
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="grid">Grid</TabsTrigger>
-              <TabsTrigger value="list">Lista</TabsTrigger>
-            </TabsList>
-          </Tabs>
-
+          {/* Desktop: botão direto; mobile: item no menu suspenso */}
           <Button
             variant="outline"
             onClick={() => setBlockDialogOpen(true)}
@@ -2414,10 +2445,24 @@ export default function Agenda() {
           >
             <CalendarDays className="size-4" /> <span>Bloquear</span>
           </Button>
-
-          <Button onClick={() => handleOpen()} className="gap-2 shrink-0">
-            <Plus className="size-4" /> <span className="hidden sm:inline">Agendar</span>
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                className="shrink-0 md:hidden min-h-[36px] min-w-[36px]"
+                aria-label="Mais ações da agenda"
+              >
+                <MoreVertical className="size-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => setBlockDialogOpen(true)} className="cursor-pointer">
+                <CalendarDays className="mr-2 size-4" />
+                Bloquear agenda
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
