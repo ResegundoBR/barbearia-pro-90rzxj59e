@@ -438,7 +438,6 @@ export default function Layout() {
               <SelectItem value="Platinum">Plano Platinum</SelectItem>
             </SelectContent>
           </Select>
-          {organization && !businessName && organizationBadge}
         </div>
 
         <div className="px-4 pb-4">
@@ -596,10 +595,9 @@ export default function Layout() {
                     <SelectItem value="Platinum">Plano Platinum</SelectItem>
                   </SelectContent>
                 </Select>
-                {organization && !businessName && organizationBadge}
               </div>
 
-              <div className="px-4 pb-3">
+              <div className="px-4 pb-4">
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
