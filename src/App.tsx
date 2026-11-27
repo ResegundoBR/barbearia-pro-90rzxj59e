@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { ThemeProvider } from '@/components/ThemeProvider'
 import { Toaster } from '@/components/ui/toaster'
 import './overrides.css'
 import { Toaster as Sonner } from '@/components/ui/sonner'
@@ -31,9 +32,9 @@ import NotFound from './pages/NotFound'
 
 function LoadingFallback() {
   return (
-    <div className="h-[100dvh] w-screen flex flex-col items-center justify-center bg-gray-50">
+    <div className="h-[100dvh] w-screen flex flex-col items-center justify-center bg-background">
       <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary mb-4"></div>
-      <p className="text-gray-600 font-medium">Carregando...</p>
+      <p className="text-muted-foreground font-medium">Carregando...</p>
     </div>
   )
 }
@@ -102,155 +103,157 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
 
 const App = () => (
   <ErrorBoundary>
-    <AuthProvider>
-      <BrowserRouter>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <Routes>
-            <Route
-              path="/"
-              element={
-                <PublicRoute>
-                  <Login />
-                </PublicRoute>
-              }
-            />
-            <Route
-              path="/recuperar-senha"
-              element={
-                <PublicRoute>
-                  <RecuperarSenha />
-                </PublicRoute>
-              }
-            />
+    <ThemeProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner />
+            <Routes>
+              <Route
+                path="/"
+                element={
+                  <PublicRoute>
+                    <Login />
+                  </PublicRoute>
+                }
+              />
+              <Route
+                path="/recuperar-senha"
+                element={
+                  <PublicRoute>
+                    <RecuperarSenha />
+                  </PublicRoute>
+                }
+              />
 
-            <Route
-              element={
-                <ProtectedRoute>
-                  <Layout />
-                </ProtectedRoute>
-              }
-            >
               <Route
-                path="/dashboard"
                 element={
-                  <ErrorBoundary>
-                    <Index />
-                  </ErrorBoundary>
+                  <ProtectedRoute>
+                    <Layout />
+                  </ProtectedRoute>
                 }
-              />
-              <Route
-                path="/agenda"
-                element={
-                  <RouteGuard module="agenda">
-                    <Agenda />
-                  </RouteGuard>
-                }
-              />
-              <Route
-                path="/fila"
-                element={
-                  <RouteGuard module="agenda">
-                    <Fila />
-                  </RouteGuard>
-                }
-              />
-              <Route
-                path="/clientes"
-                element={
-                  <RouteGuard module="clientes">
-                    <Clientes />
-                  </RouteGuard>
-                }
-              />
-              <Route
-                path="/clientes/:id"
-                element={
-                  <RouteGuard module="clientes">
-                    <ClienteDetail />
-                  </RouteGuard>
-                }
-              />
-              <Route
-                path="/estoque"
-                element={
-                  <RouteGuard module="estoque">
-                    <Estoque />
-                  </RouteGuard>
-                }
-              />
-              <Route
-                path="/staff"
-                element={
-                  <RouteGuard module="staff">
-                    <Staff />
-                  </RouteGuard>
-                }
-              />
-              <Route
-                path="/financeiro"
-                element={
-                  <RouteGuard module="financeiro">
-                    <Financeiro />
-                  </RouteGuard>
-                }
-              />
-              <Route
-                path="/checkout"
-                element={
-                  <RouteGuard module="checkout">
-                    <Checkout />
-                  </RouteGuard>
-                }
-              />
-              <Route
-                path="/produtos"
-                element={
-                  <RouteGuard module="produtos">
-                    <ProdutosCategorias />
-                  </RouteGuard>
-                }
-              />
-              <Route
-                path="/fornecedores"
-                element={
-                  <RouteGuard module="fornecedores">
-                    <Fornecedores />
-                  </RouteGuard>
-                }
-              />
-              <Route
-                path="/fornecedores/:id"
-                element={
-                  <RouteGuard module="fornecedores">
-                    <FornecedorDetail />
-                  </RouteGuard>
-                }
-              />
-              <Route
-                path="/settings"
-                element={
-                  <RouteGuard module="settings">
-                    <Settings />
-                  </RouteGuard>
-                }
-              />
-              <Route
-                path="/users"
-                element={
-                  <RouteGuard module="users">
-                    <UsersPage />
-                  </RouteGuard>
-                }
-              />
-            </Route>
+              >
+                <Route
+                  path="/dashboard"
+                  element={
+                    <ErrorBoundary>
+                      <Index />
+                    </ErrorBoundary>
+                  }
+                />
+                <Route
+                  path="/agenda"
+                  element={
+                    <RouteGuard module="agenda">
+                      <Agenda />
+                    </RouteGuard>
+                  }
+                />
+                <Route
+                  path="/fila"
+                  element={
+                    <RouteGuard module="agenda">
+                      <Fila />
+                    </RouteGuard>
+                  }
+                />
+                <Route
+                  path="/clientes"
+                  element={
+                    <RouteGuard module="clientes">
+                      <Clientes />
+                    </RouteGuard>
+                  }
+                />
+                <Route
+                  path="/clientes/:id"
+                  element={
+                    <RouteGuard module="clientes">
+                      <ClienteDetail />
+                    </RouteGuard>
+                  }
+                />
+                <Route
+                  path="/estoque"
+                  element={
+                    <RouteGuard module="estoque">
+                      <Estoque />
+                    </RouteGuard>
+                  }
+                />
+                <Route
+                  path="/staff"
+                  element={
+                    <RouteGuard module="staff">
+                      <Staff />
+                    </RouteGuard>
+                  }
+                />
+                <Route
+                  path="/financeiro"
+                  element={
+                    <RouteGuard module="financeiro">
+                      <Financeiro />
+                    </RouteGuard>
+                  }
+                />
+                <Route
+                  path="/checkout"
+                  element={
+                    <RouteGuard module="checkout">
+                      <Checkout />
+                    </RouteGuard>
+                  }
+                />
+                <Route
+                  path="/produtos"
+                  element={
+                    <RouteGuard module="produtos">
+                      <ProdutosCategorias />
+                    </RouteGuard>
+                  }
+                />
+                <Route
+                  path="/fornecedores"
+                  element={
+                    <RouteGuard module="fornecedores">
+                      <Fornecedores />
+                    </RouteGuard>
+                  }
+                />
+                <Route
+                  path="/fornecedores/:id"
+                  element={
+                    <RouteGuard module="fornecedores">
+                      <FornecedorDetail />
+                    </RouteGuard>
+                  }
+                />
+                <Route
+                  path="/settings"
+                  element={
+                    <RouteGuard module="settings">
+                      <Settings />
+                    </RouteGuard>
+                  }
+                />
+                <Route
+                  path="/users"
+                  element={
+                    <RouteGuard module="users">
+                      <UsersPage />
+                    </RouteGuard>
+                  }
+                />
+              </Route>
 
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </TooltipProvider>
-      </BrowserRouter>
-    </AuthProvider>
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </TooltipProvider>
+        </BrowserRouter>
+      </AuthProvider>
+    </ThemeProvider>
   </ErrorBoundary>
 )
 

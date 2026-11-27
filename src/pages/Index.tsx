@@ -1108,7 +1108,7 @@ export default function Index() {
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-4">
             {hasAccess('dash_block_revenue') && (
               <Card
-                className="bg-glass border-none cursor-pointer hover:bg-white/5 transition-colors"
+                className="bg-glass border-none cursor-pointer hover:bg-foreground/5 transition-colors"
                 onClick={() => setDashboardModal('revenue')}
               >
                 <CardHeader className="flex flex-row items-center justify-between pb-2 pt-4 px-4 space-y-0">
@@ -1124,7 +1124,7 @@ export default function Index() {
             )}
             {hasAccess('dash_block_clients') && (
               <Card
-                className="bg-glass border-none cursor-pointer hover:bg-white/5 transition-colors"
+                className="bg-glass border-none cursor-pointer hover:bg-foreground/5 transition-colors"
                 onClick={() => setDashboardModal('clients')}
               >
                 <CardHeader className="flex flex-row items-center justify-between pb-2 pt-4 px-4 space-y-0">
@@ -1140,7 +1140,7 @@ export default function Index() {
             )}
             {hasAccess('dash_block_new_clients') && (
               <Card
-                className="bg-glass border-none cursor-pointer hover:bg-white/5 transition-colors"
+                className="bg-glass border-none cursor-pointer hover:bg-foreground/5 transition-colors"
                 onClick={() => setDashboardModal('new_clients')}
               >
                 <CardHeader className="flex flex-row items-center justify-between pb-2 pt-4 px-4 space-y-0">

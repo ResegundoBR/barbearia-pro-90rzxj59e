@@ -1035,7 +1035,7 @@ export default function Staff() {
                         className={
                           b.work_level === 'socio'
                             ? 'bg-blue-600 text-white border-blue-700 hover:bg-blue-700'
-                            : 'bg-slate-100 text-slate-800 border-slate-300'
+                            : 'bg-muted text-foreground border-border'
                         }
                       >
                         {b.work_level === 'socio' ? 'Sócio' : 'Autônomo'}
@@ -1233,12 +1233,12 @@ export default function Staff() {
                           variant="outline"
                           className={
                             item.type === 'Pedido'
-                              ? 'bg-orange-100 text-orange-800 border-orange-200'
+                              ? 'bg-orange-100 text-orange-800 border-orange-200 dark:bg-orange-500/15 dark:text-orange-300 dark:border-orange-500/20'
                               : item.type === 'Serviço'
-                                ? 'bg-blue-100 text-blue-800 border-blue-200'
+                                ? 'bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/20'
                                 : item.type === 'Produto'
-                                  ? 'bg-purple-100 text-purple-800 border-purple-200'
-                                  : 'bg-gray-100 text-gray-800 border-gray-200'
+                                  ? 'bg-purple-100 text-purple-800 border-purple-200 dark:bg-purple-500/15 dark:text-purple-300 dark:border-purple-500/20'
+                                  : 'bg-muted text-foreground border-border'
                           }
                         >
                           {item.type}
@@ -1796,14 +1796,14 @@ export default function Staff() {
       </Dialog>
 
       <Dialog open={receiptDialog} onOpenChange={setReceiptDialog}>
-        <DialogContent className="sm:max-w-md bg-stone-50">
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-center text-xl text-primary">
               Pagamento Concluído!
             </DialogTitle>
           </DialogHeader>
 
-          <div className="bg-white p-6 border-y-2 border-dashed border-gray-300 shadow-sm font-mono text-sm space-y-4 my-2 max-h-[50vh] overflow-y-auto">
+          <div className="receipt-sheet p-6 border-y-2 border-dashed border-gray-300 shadow-sm font-mono text-sm space-y-4 my-2 max-h-[50vh] overflow-y-auto">
             <div className="text-center space-y-1">
               <h3 className="font-bold text-lg">{businessName}</h3>
               <p>Recibo de Comissões</p>
@@ -1881,13 +1881,9 @@ export default function Staff() {
                 setCopied(true)
                 setTimeout(() => setCopied(false), 2000)
               }}
-              className="w-full gap-2 bg-[#F97316] hover:bg-[#EA580C] text-black border-none"
+              className="w-full gap-2 bg-[#F97316] hover:bg-[#EA580C] text-white border-none"
             >
-              {copied ? (
-                <CheckCircle2 className="size-4 text-black" />
-              ) : (
-                <Copy className="size-4 text-black" />
-              )}
+              {copied ? <CheckCircle2 className="size-4" /> : <Copy className="size-4" />}
               {copied ? 'Copiado!' : 'Copiar Recibo'}
             </Button>
             <Button
@@ -1908,11 +1904,11 @@ export default function Staff() {
         </DialogContent>
       </Dialog>
       <Dialog open={!!ticketItem} onOpenChange={(v) => !v && setTicketItem(null)}>
-        <DialogContent className="sm:max-w-sm bg-white text-black font-mono shadow-xl max-h-[90vh] overflow-y-auto rounded-md border border-gray-300">
+        <DialogContent className="receipt-sheet sm:max-w-sm font-mono shadow-xl max-h-[90vh] overflow-y-auto rounded-md border border-gray-300">
           <DialogHeader className="mb-2">
             <DialogTitle className="flex flex-col items-center justify-center space-y-2">
-              <Receipt className="size-8 text-black" />
-              <span className="text-xl font-bold uppercase tracking-widest text-black">
+              <Receipt className="size-8" />
+              <span className="text-xl font-bold uppercase tracking-widest">
                 Recibo de Comissão
               </span>
             </DialogTitle>
@@ -2072,7 +2068,7 @@ export default function Staff() {
             </Button>
             <Button
               variant="outline"
-              className="w-full font-sans border-gray-300 hover:bg-gray-100"
+              className="receipt-sheet-btn w-full font-sans"
               onClick={() => setTicketItem(null)}
             >
               Fechar

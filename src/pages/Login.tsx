@@ -36,10 +36,10 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-      <Card className="w-full max-w-md shadow-lg border-amber-100/50">
+    <div className="min-h-dvh flex items-center justify-center bg-background p-4">
+      <Card className="w-full max-w-md shadow-lg border-border">
         <CardHeader className="space-y-2 text-center pb-6">
-          <div className="mx-auto bg-amber-100 text-amber-600 w-16 h-16 rounded-full flex items-center justify-center mb-4">
+          <div className="mx-auto bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-400 w-16 h-16 rounded-full flex items-center justify-center mb-4">
             <Lock className="w-8 h-8" />
           </div>
           <CardTitle className="text-2xl font-bold">Acesso ao Sistema</CardTitle>
@@ -47,7 +47,7 @@ export default function Login() {
         </CardHeader>
         <CardContent>
           {error && (
-            <div className="mb-6 p-4 bg-red-50 text-red-600 rounded-lg flex items-center gap-3 text-sm border border-red-100 animate-fade-in">
+            <div className="mb-6 p-4 bg-red-50 text-red-800 rounded-lg flex items-center gap-3 text-sm border border-red-100 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/20 animate-fade-in">
               <AlertCircle className="w-5 h-5 shrink-0" />
               <p>{error}</p>
             </div>

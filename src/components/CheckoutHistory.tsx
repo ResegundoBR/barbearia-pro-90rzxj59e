@@ -159,11 +159,11 @@ export function CheckoutHistory() {
       </CardContent>
 
       <Dialog open={!!selectedTicket} onOpenChange={(o) => !o && setSelectedTicket(null)}>
-        <DialogContent className="sm:max-w-md bg-white text-black font-mono shadow-xl rounded-md border border-gray-300">
+        <DialogContent className="receipt-sheet sm:max-w-md">
           <DialogHeader className="mb-2">
             <DialogTitle className="flex flex-col items-center justify-center space-y-2">
-              <ReceiptText className="size-8 text-black" />
-              <span className="text-xl font-bold uppercase tracking-widest text-black">
+              <ReceiptText className="size-8" />
+              <span className="text-xl font-bold uppercase tracking-widest">
                 Checkout #{selectedTicket?.checkout_number}
               </span>
             </DialogTitle>
@@ -271,7 +271,7 @@ export function CheckoutHistory() {
           <DialogFooter className="mt-4 border-t border-dashed border-gray-300 pt-4">
             <Button
               variant="outline"
-              className="w-full border-gray-300 hover:bg-gray-100"
+              className="receipt-sheet-btn w-full"
               onClick={() => setSelectedTicket(null)}
             >
               Fechar

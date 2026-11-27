@@ -1,20 +1,16 @@
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
-  Scissors,
   LayoutDashboard,
   CalendarDays,
   Users,
   Package,
   BadgeDollarSign,
   Search,
-  Bell,
   UserCircle,
-  Crown,
   Settings,
   LogOut,
   ShoppingBag,
   Wallet,
-  Check,
   Truck,
   Menu,
   ListOrdered,
@@ -33,45 +29,26 @@ import {
   SidebarInset,
   SidebarFooter,
 } from '@/components/ui/sidebar'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Sheet, SheetContent, SheetTrigger, SheetClose, SheetTitle } from '@/components/ui/sheet'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/hooks/use-auth'
 import { usePermissions } from '@/hooks/use-permissions'
 import pb from '@/lib/pocketbase/client'
-import { useState, useEffect, useRef, useCallback } from 'react'
-import { useRealtime } from '@/hooks/use-realtime'
+import { useState, useEffect } from 'react'
 import { useToast } from '@/hooks/use-toast'
 import { Label } from '@/components/ui/label'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
+import { ThemeSelector } from '@/components/ThemeSelector'
 
 export default function Layout() {
   const location = useLocation()
   const navigate = useNavigate()
   const { user, signOut } = useAuth()
 
-  const [expiringPackages, setExpiringPackages] = useState<any[]>([])
-  const [isPackagesModalOpen, setIsPackagesModalOpen] = useState(false)
-  const [notifications, setNotifications] = useState<any[]>([])
   const [logoUrl, setLogoUrl] = useState('')
   const [businessName, setBusinessName] = useState('')
   const [organization, setOrganization] = useState<any>(null)
@@ -134,7 +111,7 @@ export default function Layout() {
   }
 
   const allNavItems = [
-    { id: 'dashboard', title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
+    { id: 'dashboard', title: 'Torre de Controle', url: '/dashboard', icon: LayoutDashboard },
     { id: 'agenda', title: 'Agenda', url: '/agenda', icon: CalendarDays },
     { id: 'fila', title: 'Fila de Atendimento', url: '/fila', icon: ListOrdered },
     { id: 'clientes', title: 'Clientes', url: '/clientes', icon: Users },
@@ -159,69 +136,9 @@ export default function Layout() {
 
   const currentPlan = user?.plan || 'Free'
 
-  const updateTier = async (v: string) => {
-    if (user) {
-      await pb.collection('users').update(user.id, { plan: v })
-    }
-  }
-
   const handleSignOut = () => {
     signOut()
     navigate('/')
-  }
-
-  const loadAlerts = useCallback(async () => {
-    try {
-      const pkgs = await pb.collection('client_packages').getFullList({
-        filter: 'remaining_uses = 1',
-        expand: 'client_id,package_id',
-      })
-      setExpiringPackages(pkgs)
-
-      if (user) {
-        const notifs = await pb.collection('notifications').getFullList({
-          filter: `user_id="${user.id}" && is_read=false`,
-          sort: '-created',
-        })
-        setNotifications(notifs)
-      }
-    } catch (e) {
-      console.error('Failed to load alerts', e)
-    }
-  }, [user])
-
-  const alertDebounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  // Agrupa rajadas de eventos de realtime (comum na reconexão mobile) em uma única recarga
-  const debouncedLoadAlerts = useCallback(() => {
-    if (alertDebounceTimerRef.current) {
-      clearTimeout(alertDebounceTimerRef.current)
-    }
-    alertDebounceTimerRef.current = setTimeout(() => {
-      loadAlerts()
-    }, 400)
-  }, [loadAlerts])
-
-  useEffect(() => {
-    return () => {
-      if (alertDebounceTimerRef.current) {
-        clearTimeout(alertDebounceTimerRef.current)
-      }
-    }
-  }, [])
-
-  const markNotificationAsRead = async (e: React.MouseEvent, id: string) => {
-    e.stopPropagation()
-    try {
-      await pb.collection('notifications').update(id, { is_read: true })
-      setNotifications((prev) => prev.filter((n) => n.id !== id))
-    } catch (err) {
-      console.error(err)
-    }
-  }
-
-  const handleNotificationClick = async (e: React.MouseEvent, id: string) => {
-    await markNotificationAsRead(e, id)
   }
 
   const loadLogo = async () => {
@@ -250,7 +167,6 @@ export default function Layout() {
 
   useEffect(() => {
     if (user) {
-      loadAlerts()
       if (user.organization_id) {
         pb.collection('organizations')
           .getOne(user.organization_id)
@@ -266,89 +182,6 @@ export default function Layout() {
   const orgName = organization?.name || ''
   const isLab =
     orgName.toLowerCase().includes('laboratório') || orgName.toLowerCase().includes('laboratorio')
-
-  useRealtime('client_packages', debouncedLoadAlerts)
-
-  useRealtime('notifications', debouncedLoadAlerts)
-
-  useRealtime('appointments', debouncedLoadAlerts)
-
-  const hasAlerts = expiringPackages.length > 0 || notifications.length > 0
-
-  const notificationsPanel = (
-    <div className="space-y-4 max-h-[300px] overflow-y-auto">
-      <div className="flex items-center justify-between">
-        <h4 className="font-semibold text-sm">Notificações</h4>
-        {notifications.length > 0 && (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-auto p-1 text-xs text-muted-foreground"
-            onClick={async () => {
-              try {
-                await Promise.all(
-                  notifications.map((n) =>
-                    pb.collection('notifications').update(n.id, { is_read: true }),
-                  ),
-                )
-                setNotifications([])
-              } catch (err) {
-                console.error(err)
-              }
-            }}
-          >
-            Marcar todas como lidas
-          </Button>
-        )}
-      </div>
-
-      {notifications.map((n) => (
-        <div
-          key={n.id}
-          className="p-3 bg-muted/30 border rounded-md relative flex items-start justify-between group cursor-pointer hover:bg-muted/50 transition-colors"
-          onClick={(e) => handleNotificationClick(e, n.id)}
-        >
-          <div className="pr-6">
-            <p className="text-sm font-bold text-primary">{n.title}</p>
-            <p className="text-xs text-muted-foreground mt-0.5">{n.message}</p>
-          </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-6 absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
-            onClick={(e) => markNotificationAsRead(e, n.id)}
-            aria-label={`Marcar como lida: ${n.title}`}
-          >
-            <Check className="size-4 text-emerald-500" />
-          </Button>
-        </div>
-      ))}
-
-      {expiringPackages.length > 0 && (
-        <div
-          className="p-3 bg-amber-500/10 text-amber-600 rounded-md cursor-pointer hover:bg-amber-500/20 transition-colors"
-          onClick={() => setIsPackagesModalOpen(true)}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault()
-              setIsPackagesModalOpen(true)
-            }
-          }}
-        >
-          <p className="text-sm font-bold flex items-center gap-2">
-            <Package className="size-4" /> Pacotes Vencendo ({expiringPackages.length})
-          </p>
-          <p className="text-xs mt-1">Existem clientes com apenas 1 uso restante.</p>
-        </div>
-      )}
-
-      {notifications.length === 0 && expiringPackages.length === 0 && (
-        <p className="text-sm text-muted-foreground">Nenhuma notificação no momento.</p>
-      )}
-    </div>
-  )
 
   const organizationBadge = organization && !businessName && (
     <span
@@ -421,43 +254,9 @@ export default function Layout() {
           </SidebarGroup>
         </SidebarContent>
 
-        {/* Plano, organização e notificações (antes na barra superior removida) */}
-        <div className="px-4 pb-2 flex items-center justify-between gap-2">
-          <Select value={currentPlan} onValueChange={updateTier}>
-            <SelectTrigger
-              aria-label={`Plano atual: ${currentPlan}. Alterar plano`}
-              className="w-[130px] h-9 bg-secondary/50 text-xs border-dashed"
-            >
-              <Crown className="size-3 mr-1 text-primary" />
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent side="top">
-              <SelectItem value="Free">Plano Free</SelectItem>
-              <SelectItem value="Basic">Plano Basic</SelectItem>
-              <SelectItem value="Pro">Plano Pro</SelectItem>
-              <SelectItem value="Platinum">Plano Platinum</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
+        {/* Seletor de tema (antes: plano e notificações) */}
         <div className="px-4 pb-4">
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                className="w-full justify-between h-9 relative"
-                aria-label={`Notificações${hasAlerts ? ' (há novas notificações)' : ''}`}
-              >
-                <span className="flex items-center gap-2 text-sm">
-                  <Bell className="size-4" /> Notificações
-                </span>
-                {hasAlerts && <span className="size-2 bg-destructive rounded-full animate-pulse" />}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent align="start" className="w-80 p-4">
-              {notificationsPanel}
-            </PopoverContent>
-          </Popover>
+          <ThemeSelector />
         </div>
 
         <SidebarFooter className="border-t border-border p-4 flex flex-col gap-4">
@@ -578,45 +377,9 @@ export default function Layout() {
                 </div>
               </ScrollArea>
 
-              {/* Plano, organização e notificações (antes na barra superior removida) */}
-              <div className="px-4 pb-2 flex items-center justify-between gap-2">
-                <Select value={currentPlan} onValueChange={updateTier}>
-                  <SelectTrigger
-                    aria-label={`Plano atual: ${currentPlan}. Alterar plano`}
-                    className="w-[130px] h-9 bg-secondary/50 text-xs border-dashed min-h-[44px]"
-                  >
-                    <Crown className="size-3 mr-1 text-primary" />
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent side="top">
-                    <SelectItem value="Free">Plano Free</SelectItem>
-                    <SelectItem value="Basic">Plano Basic</SelectItem>
-                    <SelectItem value="Pro">Plano Pro</SelectItem>
-                    <SelectItem value="Platinum">Plano Platinum</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
+              {/* Seletor de tema (antes: plano e notificações) */}
               <div className="px-4 pb-4">
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className="w-full justify-between h-10 relative"
-                      aria-label={`Notificações${hasAlerts ? ' (há novas notificações)' : ''}`}
-                    >
-                      <span className="flex items-center gap-2 text-sm">
-                        <Bell className="size-4" /> Notificações
-                      </span>
-                      {hasAlerts && (
-                        <span className="size-2 bg-destructive rounded-full animate-pulse" />
-                      )}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent align="start" className="w-[268px] p-4" style={{ zIndex: 9999 }}>
-                    {notificationsPanel}
-                  </PopoverContent>
-                </Popover>
+                <ThemeSelector />
               </div>
 
               <div className="p-4 border-t flex flex-col gap-4">
@@ -744,39 +507,6 @@ export default function Layout() {
                 Cancelar
               </Button>
               <Button onClick={handleSaveProfile}>Salvar</Button>
-            </div>
-          </DialogContent>
-        </Dialog>
-
-        <Dialog open={isPackagesModalOpen} onOpenChange={setIsPackagesModalOpen}>
-          <DialogContent className="max-w-md w-[95vw]">
-            <DialogHeader>
-              <DialogTitle>Pacotes Quase no Fim</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-3 max-h-[60vh] overflow-y-auto mt-2">
-              {expiringPackages.map((pkg) => (
-                <div
-                  key={pkg.id}
-                  className="flex justify-between items-center p-3 border rounded-lg bg-card shadow-sm"
-                >
-                  <div>
-                    <p className="font-bold text-sm text-primary">
-                      {pkg.expand?.client_id?.name || 'Cliente não informado'}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {pkg.expand?.package_id?.name || 'Pacote sem nome'}
-                    </p>
-                  </div>
-                  <span className="text-xs font-semibold bg-amber-500/20 text-amber-600 px-2.5 py-1 rounded-full whitespace-nowrap ml-2">
-                    1 uso restante
-                  </span>
-                </div>
-              ))}
-              {expiringPackages.length === 0 && (
-                <p className="text-sm text-muted-foreground text-center py-4">
-                  Nenhum pacote vencendo.
-                </p>
-              )}
             </div>
           </DialogContent>
         </Dialog>

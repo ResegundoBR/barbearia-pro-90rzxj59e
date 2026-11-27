@@ -69,7 +69,7 @@ export function CommissionReceipt({
   }
 
   return (
-    <div className="w-full max-w-sm mx-auto shadow-md border border-border bg-white text-black font-mono p-6 rounded-md">
+    <div className="receipt-sheet w-full max-w-sm mx-auto shadow-md border border-gray-300 font-mono p-6 rounded-md">
       <div className="text-center mb-6 border-b border-dashed border-gray-400 pb-4">
         <h3 className="font-bold text-lg uppercase tracking-widest">Recibo de Comissão</h3>
         {checkoutNumber && (
@@ -163,14 +163,10 @@ export function CommissionReceipt({
       </div>
 
       <Button
-        className="w-full font-sans font-medium bg-[#F97316] hover:bg-[#EA580C] text-black border-none"
+        className="w-full font-sans font-medium bg-[#F97316] hover:bg-[#EA580C] text-white border-none"
         onClick={handleCopy}
       >
-        {copied ? (
-          <Check className="w-4 h-4 mr-2 text-black" />
-        ) : (
-          <Copy className="w-4 h-4 mr-2 text-black" />
-        )}
+        {copied ? <Check className="w-4 h-4 mr-2" /> : <Copy className="w-4 h-4 mr-2" />}
         {copied ? 'Copiado para a área de transferência!' : 'Copiar Recibo'}
       </Button>
     </div>

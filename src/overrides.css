@@ -1,19 +1,17 @@
-/* Financial Report UI Cleanup - Equipes e Comissões */
-.page-staff table tr,
-.page-staff table td,
-.page-staff table th {
-  border-bottom: 0 !important;
+/* Recibos (CheckoutHistory, CommissionReceipt, Staff): a folha de papel do
+   recibo é sempre clara — independente do tema da interface — para manter o
+   contraste do conteúdo exibido. */
+.receipt-sheet {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  color-scheme: light;
 }
 
-/* Improved Data Contrast for Vencimento / Próximo Acerto */
-/* Boost contrast for typical muted text in staff tables */
-.page-staff table .text-muted-foreground {
-  color: #cbd5e1 !important; /* Tailwind slate-300 */
-  font-weight: 500;
+/* Botões dentro do recibo acompanham a folha clara. */
+.receipt-sheet-btn {
+  border-color: #d4d4d8 !important;
 }
-
-/* Ensure the Vencimento column directly uses high-contrast text */
-.page-staff table td:nth-child(6) {
-  color: #f8fafc !important; /* Tailwind slate-50 */
-  font-weight: 500;
+.receipt-sheet-btn:hover {
+  background-color: #f4f4f5 !important;
+  color: #000000 !important;
 }

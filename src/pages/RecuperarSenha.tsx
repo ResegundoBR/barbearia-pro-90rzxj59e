@@ -38,10 +38,10 @@ export default function RecuperarSenha() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-      <Card className="w-full max-w-md shadow-lg border-amber-100/50">
+    <div className="min-h-dvh flex items-center justify-center bg-background p-4">
+      <Card className="w-full max-w-md shadow-lg border-border">
         <CardHeader className="space-y-2 text-center pb-6">
-          <div className="mx-auto bg-amber-100 text-amber-600 w-16 h-16 rounded-full flex items-center justify-center mb-4">
+          <div className="mx-auto bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-400 w-16 h-16 rounded-full flex items-center justify-center mb-4">
             <KeyRound className="w-8 h-8" />
           </div>
           <CardTitle className="text-2xl font-bold">Recuperar Senha</CardTitle>
@@ -54,7 +54,7 @@ export default function RecuperarSenha() {
         <CardContent>
           {isSuccess ? (
             <div className="space-y-6 text-center animate-fade-in">
-              <div className="p-4 bg-green-50 text-green-700 rounded-lg flex flex-col items-center gap-2 border border-green-100">
+              <div className="p-4 bg-green-50 text-green-800 rounded-lg flex flex-col items-center gap-2 border border-green-100 dark:bg-green-500/10 dark:text-green-400 dark:border-green-500/20">
                 <CheckCircle2 className="w-8 h-8 text-green-600" />
                 <p>
                   Se o e-mail estiver cadastrado, você receberá um link para redefinir sua senha em
@@ -68,7 +68,7 @@ export default function RecuperarSenha() {
           ) : (
             <>
               {error && (
-                <div className="mb-6 p-4 bg-red-50 text-red-600 rounded-lg flex items-center gap-3 text-sm border border-red-100 animate-fade-in">
+                <div className="mb-6 p-4 bg-red-50 text-red-800 rounded-lg flex items-center gap-3 text-sm border border-red-100 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/20 animate-fade-in">
                   <AlertCircle className="w-5 h-5 shrink-0" />
                   <p>{error}</p>
                 </div>

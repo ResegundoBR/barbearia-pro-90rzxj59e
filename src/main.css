@@ -5,8 +5,60 @@
 @tailwind utilities;
 
 @layer base {
-  /* Modern Industrial Dark Theme by default */
+  /* Tema Claro (padrão de referência) */
   :root {
+    color-scheme: light;
+
+    --background: 40 33% 98%;
+    --foreground: 222.2 47% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 47% 11%;
+
+    --primary: 40 96% 44%; /* Burnished Amber */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 40 25% 92%;
+    --secondary-foreground: 222.2 47% 15%;
+
+    --muted: 40 20% 92%;
+    --muted-foreground: 222.2 25% 32%;
+
+    --accent: 40 25% 92%;
+    --accent-foreground: 222.2 47% 15%;
+
+    --destructive: 0 72.2% 44%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 40 15% 84%;
+    --input: 40 15% 78%;
+    --ring: 40 96% 44%;
+
+    --radius: 0.5rem;
+
+    --sidebar-background: 40 33% 96%;
+    --sidebar-foreground: 222.2 47% 11%;
+    --sidebar-primary: 40 96% 44%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 40 25% 90%;
+    --sidebar-accent-foreground: 222.2 47% 11%;
+    --sidebar-border: 40 15% 84%;
+    --sidebar-ring: 40 96% 44%;
+
+    --chart-1: 40 96% 44%;
+    --chart-2: 215 70% 45%;
+    --chart-3: 160 70% 35%;
+    --chart-4: 0 72.2% 44%;
+    --chart-5: 280 60% 45%;
+  }
+
+  /* Tema Escuro (aparência atual, preservada) */
+  .dark {
+    color-scheme: dark;
+
     --background: 222.2 47% 11%;
     --foreground: 210 40% 98%;
 
@@ -16,7 +68,7 @@
     --popover: 215 28% 17%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 40 96% 44%; /* Burnished Amber */
+    --primary: 40 96% 44%;
     --primary-foreground: 222.2 47% 11%;
 
     --secondary: 215 28% 25%;
@@ -34,8 +86,6 @@
     --border: 215 28% 25%;
     --input: 215 28% 25%;
     --ring: 40 96% 44%;
-
-    --radius: 0.5rem;
 
     --sidebar-background: 222.2 47% 11%;
     --sidebar-foreground: 210 40% 98%;
@@ -62,6 +112,15 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
   }
+
+  * {
+    @apply border-border;
+  }
+
+  /* Realtime / data attributes do sonner seguem o tema */
+  [data-sonner-toaster] {
+    font-family: inherit;
+  }
 }
 
 @layer utilities {
@@ -74,11 +133,48 @@
   }
 
   .bg-glass {
-    @apply bg-card/60 backdrop-blur-xl border border-white/10 shadow-2xl;
+    @apply bg-card/60 backdrop-blur-xl border border-border shadow-2xl;
   }
 
   .text-gradient {
     @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-amber-200 to-primary;
+  }
+
+  .light .text-gradient {
+    @apply from-amber-600 via-amber-800 to-amber-600;
+  }
+
+  /* Ícones/valores coloridos sólidos no tema claro: -500 claros demais sobre
+     branco ganham tons -600 para contraste (o escuro não é afetado). */
+  .light .text-emerald-500 {
+    color: rgb(5 122 85);
+  }
+  .light .text-blue-500 {
+    color: rgb(29 78 216);
+  }
+  .light .text-purple-500 {
+    color: rgb(107 33 168);
+  }
+  .light .text-amber-500 {
+    color: rgb(180 83 9);
+  }
+  .light .text-orange-500 {
+    color: rgb(194 65 12);
+  }
+  .light .text-yellow-500 {
+    color: rgb(161 98 7);
+  }
+  .light .text-rose-500 {
+    color: rgb(190 18 60);
+  }
+  .light .text-red-500 {
+    color: rgb(185 28 28);
+  }
+  .light .text-cyan-500 {
+    color: rgb(14 116 144);
+  }
+  .light .text-green-500 {
+    color: rgb(21 128 61);
   }
 
   .glow-card {
@@ -146,5 +242,38 @@
   .styled-scrollbar::-webkit-scrollbar-thumb:hover {
     background: hsl(var(--muted-foreground) / 0.8);
     background-clip: content-box;
+  }
+}
+
+/* Texto muted de tabelas no staff: contraste alto em ambos os temas */
+.page-staff table .text-muted-foreground {
+  color: hsl(var(--muted-foreground)) !important;
+  font-weight: 500;
+}
+.page-staff table td:nth-child(6) {
+  color: hsl(var(--foreground)) !important;
+  font-weight: 500;
+}
+.page-staff table tr,
+.page-staff table td,
+.page-staff table th {
+  border-bottom: 0 !important;
+}
+
+/* Reduzidas: tudo termina instantâneo, sem loops decorativos */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-spin {
+    animation-duration: 1.5s !important;
+    animation-iteration-count: infinite !important;
   }
 }

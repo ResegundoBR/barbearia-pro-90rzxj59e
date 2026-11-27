@@ -1422,14 +1422,14 @@ export default function Agenda() {
                         className={cn(
                           'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold shadow-sm',
                           status === 'Concluído'
-                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/20'
                             : status === 'Cancelado'
-                              ? 'bg-rose-100 text-rose-800 border border-rose-200'
+                              ? 'bg-rose-100 text-rose-800 border border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/20'
                               : status === 'FALTOU'
                                 ? 'bg-red-600 text-white border border-red-700'
                                 : status === 'Bloqueado'
-                                  ? 'bg-gray-100 text-gray-800 border border-gray-200'
-                                  : 'bg-amber-100 text-amber-800 border border-amber-200',
+                                  ? 'bg-muted text-foreground border border-border'
+                                  : 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300 border border-amber-200 dark:border-amber-500/20',
                         )}
                       >
                         {status}

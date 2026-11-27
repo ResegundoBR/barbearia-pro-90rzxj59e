@@ -1027,7 +1027,7 @@ export default function Settings() {
                 id="is_active"
                 checked={notifForm.is_active}
                 onChange={(e) => setNotifForm({ ...notifForm, is_active: e.target.checked })}
-                className="rounded border-gray-300 text-primary focus:ring-primary"
+                className="rounded border-border"
               />
               <Label htmlFor="is_active" className="cursor-pointer">
                 Regra Ativa
