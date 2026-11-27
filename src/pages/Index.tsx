@@ -996,7 +996,7 @@ export default function Index() {
   const COLORS = [
     '#10b981',
     '#3b82f6',
-    '#f59e0b',
+    '#d99426',
     '#8b5cf6',
     '#ef4444',
     '#6b7280',
@@ -1040,7 +1040,7 @@ export default function Index() {
     <div className="space-y-6 pb-20 md:pb-6 max-w-6xl mx-auto">
       <div className="flex flex-col md:flex-row justify-between gap-4 md:items-end">
         <div className="flex flex-col gap-1">
-          <h2 className="text-3xl font-bold tracking-tight text-gradient">Dashboard</h2>
+          <h2 className="text-3xl font-bold tracking-tight text-gradient">Torre de Controle</h2>
           <p className="text-sm text-muted-foreground">Monitoramento e desempenho.</p>
         </div>
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
@@ -1160,7 +1160,7 @@ export default function Index() {
                   <CardTitle className="text-xs font-medium text-muted-foreground truncate mr-2">
                     Ticket Médio - Serv.
                   </CardTitle>
-                  <BadgeDollarSign className="size-4 text-amber-500 shrink-0" />
+                  <BadgeDollarSign className="size-4 text-accent-foreground shrink-0" />
                 </CardHeader>
                 <CardContent className="px-4 pb-4">
                   <div className="text-2xl font-bold">R$ {avgTicket.toFixed(2)}</div>
@@ -1775,7 +1775,7 @@ export default function Index() {
                     <ChevronRight className="size-4 opacity-50" />
                   </div>
                   <div
-                    className="flex items-center justify-between gap-3 bg-amber-500/10 text-amber-500 p-2 rounded-md cursor-pointer"
+                    className="flex items-center justify-between gap-3 bg-accent/10 text-accent-foreground p-2 rounded-md cursor-pointer"
                     onClick={() => setAlertModal('packages')}
                   >
                     <div className="flex items-center gap-3">
@@ -2031,7 +2031,7 @@ export default function Index() {
                         <TableCell>{p.expand?.client_id?.name || '-'}</TableCell>
                         <TableCell>{p.expand?.package_id?.name || '-'}</TableCell>
                         <TableCell>{validExp ? format(expDate, 'dd/MM/yyyy') : '-'}</TableCell>
-                        <TableCell className="text-right font-bold text-amber-500">
+                        <TableCell className="text-right font-bold text-accent-foreground">
                           {p.remaining_uses}
                         </TableCell>
                       </TableRow>

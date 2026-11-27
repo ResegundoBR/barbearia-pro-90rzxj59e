@@ -8,12 +8,18 @@
     <meta name="author" content="Skip (https://goskip.dev)" />
     <meta property="og:image" content="/og-image.png" />
     <script>
-      // Aplica o tema antes da primeira pintura (evita flash; chave = storageKey do next-themes)
+      // Aplica o tema antes da primeira pintura (evita flash; chave = storageKey do next-themes).
+      // Temas: light / dark / system (o "Sistema" é a paleta fixa petróleo + dourado,
+      // classe .petroleo — NÃO segue o esquema claro/escuro do aparelho).
       try {
-        const t = localStorage.getItem('theme') || 'dark'
-        const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
-        document.documentElement.classList.toggle('dark', dark)
-        document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+        let t = localStorage.getItem('theme') || 'dark'
+        if (t === 'petroleo') t = 'system'
+        localStorage.setItem('theme', t)
+        document.documentElement.classList.remove('dark', 'light', 'petroleo')
+        document.documentElement.classList.add(
+          t === 'dark' ? 'dark' : t === 'light' ? 'light' : 'petroleo',
+        )
+        document.documentElement.style.colorScheme = t === 'light' ? 'light' : 'dark'
       } catch (e) {}
     </script>
   </head>

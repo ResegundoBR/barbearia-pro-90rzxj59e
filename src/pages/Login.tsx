@@ -39,7 +39,7 @@ export default function Login() {
     <div className="min-h-dvh flex items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md shadow-lg border-border">
         <CardHeader className="space-y-2 text-center pb-6">
-          <div className="mx-auto bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-400 w-16 h-16 rounded-full flex items-center justify-center mb-4">
+          <div className="mx-auto bg-primary/10 text-primary w-16 h-16 rounded-full flex items-center justify-center mb-4">
             <Lock className="w-8 h-8" />
           </div>
           <CardTitle className="text-2xl font-bold">Acesso ao Sistema</CardTitle>
@@ -62,7 +62,7 @@ export default function Login() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="focus-visible:ring-amber-500"
+                autoComplete="email"
               />
             </div>
             <div className="space-y-2">
@@ -70,7 +70,7 @@ export default function Login() {
                 <Label htmlFor="password">Senha</Label>
                 <Link
                   to="/recuperar-senha"
-                  className="text-sm text-amber-600 hover:text-amber-700 font-medium"
+                  className="text-sm text-primary hover:text-primary/80 font-medium"
                 >
                   Esqueci minha senha
                 </Link>
@@ -81,14 +81,10 @@ export default function Login() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="focus-visible:ring-amber-500"
+                autoComplete="current-password"
               />
             </div>
-            <Button
-              type="submit"
-              className="w-full bg-[#d99426] hover:bg-[#c48421] text-white font-medium py-2.5 mt-4 transition-colors"
-              disabled={isLoading}
-            >
+            <Button type="submit" className="w-full font-medium py-2.5 mt-4" disabled={isLoading}>
               {isLoading ? 'Autenticando...' : 'Entrar'}
             </Button>
           </form>

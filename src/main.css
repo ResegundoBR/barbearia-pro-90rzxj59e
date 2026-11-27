@@ -5,101 +5,160 @@
 @tailwind utilities;
 
 @layer base {
-  /* Tema Claro (padrão de referência) */
-  :root {
+  /* ============================================================
+     TEMA "CLARO" — off-white quente (#F5F3EF), cards brancos,
+     accent AZUL PETRÓLEO ESCURO (#155E63). Sem branco puro no
+     fundo e sem dourado/limão como accent.
+     ============================================================ */
+  :root,
+  .light {
     color-scheme: light;
 
-    --background: 40 33% 98%;
-    --foreground: 222.2 47% 11%;
+    --background: 40 23% 95%; /* #F5F3EF — off-white quente */
+    --foreground: 24 10% 12%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 47% 11%;
+    --card: 0 0% 100%; /* cards brancos por cima, dá profundidade */
+    --card-foreground: 24 10% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 47% 11%;
+    --popover-foreground: 24 10% 12%;
 
-    --primary: 40 96% 44%; /* Burnished Amber */
+    --primary: 184 65% 24%; /* #155E63 — azul petróleo escuro */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 40 25% 92%;
-    --secondary-foreground: 222.2 47% 15%;
+    --secondary: 40 20% 90%;
+    --secondary-foreground: 24 10% 18%;
 
-    --muted: 40 20% 92%;
-    --muted-foreground: 222.2 25% 32%;
+    --muted: 40 18% 91%;
+    --muted-foreground: 24 8% 32%;
 
-    --accent: 40 25% 92%;
-    --accent-foreground: 222.2 47% 15%;
+    --accent: 184 30% 90%;
+    --accent-foreground: 184 65% 18%;
 
     --destructive: 0 72.2% 44%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 40 15% 84%;
-    --input: 40 15% 78%;
-    --ring: 40 96% 44%;
+    --border: 40 14% 82%;
+    --input: 40 14% 74%;
+    --ring: 184 65% 24%;
 
     --radius: 0.5rem;
 
-    --sidebar-background: 40 33% 96%;
-    --sidebar-foreground: 222.2 47% 11%;
-    --sidebar-primary: 40 96% 44%;
+    --sidebar-background: 40 22% 92%;
+    --sidebar-foreground: 24 10% 12%;
+    --sidebar-primary: 184 65% 24%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 40 25% 90%;
-    --sidebar-accent-foreground: 222.2 47% 11%;
-    --sidebar-border: 40 15% 84%;
-    --sidebar-ring: 40 96% 44%;
+    --sidebar-accent: 40 18% 88%;
+    --sidebar-accent-foreground: 24 10% 12%;
+    --sidebar-border: 40 14% 82%;
+    --sidebar-ring: 184 65% 24%;
 
-    --chart-1: 40 96% 44%;
-    --chart-2: 215 70% 45%;
-    --chart-3: 160 70% 35%;
+    --chart-1: 184 65% 24%;
+    --chart-2: 190 60% 40%;
+    --chart-3: 24 60% 45%;
     --chart-4: 0 72.2% 44%;
     --chart-5: 280 60% 45%;
   }
 
-  /* Tema Escuro (aparência atual, preservada) */
+  /* ============================================================
+     TEMA "ESCURO" — fundo PRETO, fonte branca, detalhes/botões
+     em VERDE LIMÃO (#84CC16, lime-500) com contraste sobre preto.
+     ============================================================ */
   .dark {
     color-scheme: dark;
 
-    --background: 222.2 47% 11%;
-    --foreground: 210 40% 98%;
+    --background: 0 0% 4%; /* preto */
+    --foreground: 0 0% 98%;
 
-    --card: 215 28% 17%;
-    --card-foreground: 210 40% 98%;
+    --card: 0 0% 8%;
+    --card-foreground: 0 0% 98%;
 
-    --popover: 215 28% 17%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 0 0% 8%;
+    --popover-foreground: 0 0% 98%;
 
-    --primary: 40 96% 44%;
-    --primary-foreground: 222.2 47% 11%;
+    --primary: 84 81% 45%; /* #84CC16 — verde limão */
+    --primary-foreground: 0 0% 6%;
 
-    --secondary: 215 28% 25%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 0 0% 14%;
+    --secondary-foreground: 0 0% 96%;
 
-    --muted: 215 28% 25%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 0 0% 14%;
+    --muted-foreground: 0 0% 66%;
 
-    --accent: 40 96% 44%;
-    --accent-foreground: 222.2 47% 11%;
+    --accent: 0 0% 14%;
+    --accent-foreground: 0 0% 96%;
 
-    --destructive: 0 62.8% 50.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 72% 42%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 215 28% 25%;
-    --input: 215 28% 25%;
-    --ring: 40 96% 44%;
+    --border: 0 0% 18%;
+    --input: 0 0% 20%;
+    --ring: 84 81% 45%;
 
-    --sidebar-background: 222.2 47% 11%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 40 96% 44%;
-    --sidebar-primary-foreground: 222.2 47% 11%;
-    --sidebar-accent: 215 28% 17%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 215 28% 25%;
-    --sidebar-ring: 40 96% 44%;
+    --sidebar-background: 0 0% 6%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 84 81% 45%;
+    --sidebar-primary-foreground: 0 0% 6%;
+    --sidebar-accent: 0 0% 12%;
+    --sidebar-accent-foreground: 0 0% 96%;
+    --sidebar-border: 0 0% 16%;
+    --sidebar-ring: 84 81% 45%;
 
-    --chart-1: 40 96% 44%;
-    --chart-2: 215 28% 60%;
+    --chart-1: 84 81% 45%;
+    --chart-2: 190 70% 55%;
     --chart-3: 160 60% 45%;
-    --chart-4: 0 62.8% 50.6%;
+    --chart-4: 0 72% 55%;
+    --chart-5: 280 60% 60%;
+  }
+
+  /* ============================================================
+     TEMA "SISTEMA" (classe .petroleo) — identidade do app:
+     fundo AZUL PETRÓLEO, fonte branca, detalhes/botões DOURADOS.
+     ============================================================ */
+  .petroleo {
+    color-scheme: dark;
+
+    --background: 191 62% 12%; /* azul petróleo */
+    --foreground: 45 30% 96%;
+
+    --card: 191 48% 16%;
+    --card-foreground: 45 30% 96%;
+
+    --popover: 191 48% 15%;
+    --popover-foreground: 45 30% 96%;
+
+    --primary: 37 70% 50%; /* dourado #D99426 */
+    --primary-foreground: 191 62% 10%;
+
+    --secondary: 190 35% 22%;
+    --secondary-foreground: 45 30% 96%;
+
+    --muted: 190 35% 20%;
+    --muted-foreground: 45 18% 72%;
+
+    --accent: 190 35% 22%;
+    --accent-foreground: 45 30% 96%;
+
+    --destructive: 0 70% 42%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 190 30% 26%;
+    --input: 190 30% 28%;
+    --ring: 37 70% 50%;
+
+    --sidebar-background: 191 62% 10%;
+    --sidebar-foreground: 45 30% 96%;
+    --sidebar-primary: 37 70% 50%;
+    --sidebar-primary-foreground: 191 62% 10%;
+    --sidebar-accent: 190 40% 18%;
+    --sidebar-accent-foreground: 45 30% 96%;
+    --sidebar-border: 190 30% 24%;
+    --sidebar-ring: 37 70% 50%;
+
+    --chart-1: 37 70% 50%;
+    --chart-2: 190 60% 55%;
+    --chart-3: 160 60% 45%;
+    --chart-4: 0 70% 55%;
     --chart-5: 280 60% 60%;
   }
 
@@ -137,15 +196,11 @@
   }
 
   .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-amber-200 to-primary;
-  }
-
-  .light .text-gradient {
-    @apply from-amber-600 via-amber-800 to-amber-600;
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-primary/70 to-primary;
   }
 
   /* Ícones/valores coloridos sólidos no tema claro: -500 claros demais sobre
-     branco ganham tons -600 para contraste (o escuro não é afetado). */
+     branco ganham tons -600 para contraste (temas escuros não são afetados). */
   .light .text-emerald-500 {
     color: rgb(5 122 85);
   }
