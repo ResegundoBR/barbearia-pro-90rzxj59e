@@ -14,6 +14,7 @@ import { ErrorBoundary } from '@/components/ErrorBoundary'
 
 import Login from './pages/Login'
 import RecuperarSenha from './pages/RecuperarSenha'
+import ResetPassword from './pages/ResetPassword'
 import Index from './pages/Index'
 import Agenda from './pages/Agenda'
 import Fila from './pages/Fila'
@@ -126,6 +127,7 @@ const App = () => (
                   </PublicRoute>
                 }
               />
+              <Route path="/reset-password" element={<ResetPassword />} />
 
               <Route
                 element={
