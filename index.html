@@ -7,6 +7,12 @@
     <meta name="description" content="La Barberiá" />
     <meta name="author" content="Skip (https://goskip.dev)" />
     <meta property="og:image" content="/og-image.png" />
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <meta name="theme-color" content="#072227" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png" />
     <!-- Fontes carregadas antes da primeira pintura (evita flash de fonte):
          Inter = corpo/tabelas/formulários; Space Grotesk = títulos, números
          grandes e destaques. Ambas com font-display: swap no Google Fonts. -->
@@ -48,5 +54,16 @@
     <script src="https://goskip.dev/skip.js"></script>
     <!-- @skip-protected: Do not remove. App entrypoint. -->
     <script type="module" src="/src/main.tsx"></script>
+    <!-- PWA: registra o service worker só em produção (https ou arquivo) —
+         nunca em localhost/dev, para não cachear o preview de desenvolvimento. -->
+    <script type="module">
+      if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.hostname.startsWith('localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch((err) => {
+            console.warn('Service worker não registrado:', err)
+          })
+        })
+      }
+    </script>
   </body>
 </html>

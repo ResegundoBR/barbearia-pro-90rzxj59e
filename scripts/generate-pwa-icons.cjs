@@ -1,4 +1,4 @@
-// Gera os ícones PWA (192, 512 e maskable-512) em public/icons/.
+// Gera os ícones PWA (192, 512 e icon-maskable-512) em public/icons/.
 // PNG escrito à mão: IHDR + IDAT (zlib do Node) + IEND, sem dependências.
 // Ícone: fundo azul petróleo (#072227), navalha estilizada dourada (#D99426).
 // Rodado automaticamente antes de cada build (script "prebuild").
@@ -8,6 +8,20 @@ const path = require('path')
 
 const OUT = path.join(__dirname, '..', 'public', 'icons')
 fs.mkdirSync(OUT, { recursive: true })
+
+function generatePwaIcons() {
+  writePng('icon-192.png', 192, (set, s) => drawIcon(set, s, false))
+  writePng('icon-512.png', 512, (set, s) => drawIcon(set, s, false))
+  writePng('icon-maskable-512.png', 512, (set, s) => drawIcon(set, s, true))
+  console.log('ícones PWA gerados em public/icons/')
+}
+
+// Exportável: pode ser invocado por outros scripts.
+module.exports = { generatePwaIcons }
+
+if (require.main === module) {
+  generatePwaIcons()
+}
 
 function crc32(buf) {
   let c
@@ -68,6 +82,38 @@ const PETROLEO_2 = [10, 48, 54]
 const GOLD = [217, 148, 38]
 const GOLD_LIGHT = [240, 190, 90]
 
+// Teste ponto-em-polígono (ray casting) — funciona para qualquer polígono simples.
+function pointInPoly(px, py, pts) {
+  let inside = false
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i]
+    const [xj, yj] = pts[j]
+    if (yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) {
+      inside = !inside
+    }
+  }
+  return inside
+}
+
+// Preenche um polígono por scanline (bounding box + ray casting).
+const fillPoly = (set, pts, color) => {
+  let minX = Infinity
+  let minY = Infinity
+  let maxX = -Infinity
+  let maxY = -Infinity
+  for (const [px, py] of pts) {
+    if (px < minX) minX = px
+    if (px > maxX) maxX = px
+    if (py < minY) minY = py
+    if (py > maxY) maxY = py
+  }
+  for (let y = Math.floor(minY); y <= Math.ceil(maxY); y++) {
+    for (let x = Math.floor(minX); x <= Math.ceil(maxX); x++) {
+      if (pointInPoly(x + 0.5, y + 0.5, pts)) set(x, y, color[0], color[1], color[2], 255)
+    }
+  }
+}
+
 // Desenha o logo: círculo petróleo com borda dourada + navalha estilizada.
 function drawIcon(set, size, maskable) {
   const cx = size / 2
@@ -75,13 +121,13 @@ function drawIcon(set, size, maskable) {
   const R = maskable ? size * 0.5 : size * 0.48 // maskable: fundo até a borda (safe zone 80%)
   const contentR = maskable ? size * 0.4 : R
 
+  // Fundo: gradiente radial sutil petróleo
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const dx = x - cx
       const dy = y - cy
       const d = Math.sqrt(dx * dx + dy * dy)
       if (d <= R) {
-        // Fundo: gradiente radial sutil petróleo
         const t = d / R
         const c = t < 0.7 ? PETROLEO_2 : PETROLEO
         set(x, y, c[0], c[1], c[2], 255)
@@ -104,36 +150,9 @@ function drawIcon(set, size, maskable) {
   // Navalha estilizada: lâmina (triângulo com ponta para baixo) + cabo
   const s = contentR / 100 // unidade relativa ao raio de conteúdo
 
-  const fillPoly = (pts, color) => {
-    let minX = Infinity,
-      minY = Infinity,
-      maxX = -Infinity,
-      maxY = -Infinity
-    for (const [px, py] of pts) {
-      if (px < minX) minX = px
-      if (px > maxX) maxX = px
-      if (py < minY) minY = py
-      if (py > maxY) maxY = py
-    }
-    for (let y = Math.floor(minY); y <= Math.ceil(maxY); y++) {
-      for (let x = Math.floor(minX); x <= Math.ceil(maxX); x++) {
-        if (pointInTri(x + 0.5, y + 0.5, pts)) set(x, y, color[0], color[1], color[2], 255)
-      }
-    }
-  }
-  const pointInTri = (px, py, [a, b, c]) => {
-    const sign = (p1, p2, p3) =>
-      (p1[0] - p3[0]) * (p2[1] - p3[1]) - (p2[0] - p3[0]) * (p1[1] - p3[1])
-    const d1 = sign([px, py], a, b)
-    const d2 = sign([px, py], b, c)
-    const d3 = sign([px, py], c, a)
-    const hasNeg = d1 < 0 || d2 < 0 || d3 < 0
-    const hasPos = d1 > 0 || d2 > 0 || d3 > 0
-    return !(hasNeg && hasPos)
-  }
-
   // Lâmina: triângulo com ponta para baixo
   fillPoly(
+    set,
     [
       [cx - 42 * s, cy - 50 * s],
       [cx + 42 * s, cy - 50 * s],
@@ -144,6 +163,7 @@ function drawIcon(set, size, maskable) {
 
   // Furo central da lâmina (petróleo por cima, dá o desenho da navalha)
   fillPoly(
+    set,
     [
       [cx - 22 * s, cy - 30 * s],
       [cx + 22 * s, cy - 30 * s],
@@ -154,6 +174,7 @@ function drawIcon(set, size, maskable) {
 
   // Cabo: retângulo dourado descendo da lâmina, com leve afinamento
   fillPoly(
+    set,
     [
       [cx - 7 * s, cy + 6 * s],
       [cx + 7 * s, cy + 6 * s],
@@ -163,8 +184,3 @@ function drawIcon(set, size, maskable) {
     GOLD,
   )
 }
-
-writePng('icon-192.png', 192, (set, s) => drawIcon(set, s, false))
-writePng('icon-512.png', 512, (set, s) => drawIcon(set, s, false))
-writePng('maskable-512.png', 512, (set, s) => drawIcon(set, s, true))
-console.log('ok')

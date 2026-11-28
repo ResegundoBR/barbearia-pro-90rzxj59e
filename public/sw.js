@@ -14,15 +14,23 @@ const SHELL_ASSETS = [
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
-  '/icons/maskable-512.png',
+  '/icons/icon-maskable-512.png',
   '/favicon.ico',
 ]
 
 self.addEventListener('install', (event) => {
+  // Pré-cache tolerante: um asset faltando (ex.: ícone ainda não gerado)
+  // não pode impedir a instalação do service worker inteiro.
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(SHELL_ASSETS))
+      .then((cache) =>
+        Promise.all(
+          SHELL_ASSETS.map((asset) =>
+            cache.add(asset).catch((err) => console.warn('shell: falha ao cachear', asset, err)),
+          ),
+        ),
+      )
       .then(() => self.skipWaiting()),
   )
 })

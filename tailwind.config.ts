@@ -2,6 +2,14 @@ import type { Config } from 'tailwindcss'
 import animatePlugin from 'tailwindcss-animate'
 import typographyPlugin from '@tailwindcss/typography'
 import aspectRatioPlugin from '@tailwindcss/aspect-ratio'
+// Gera os ícones PWA (public/icons/*.png) automaticamente a cada build:
+// o gerador (CommonJS, sem dependências) é executado via createRequire,
+// pois o prebuild em package.json é bloqueado pela plataforma.
+// @ts-ignore — 'module' não tem tipos neste tsconfig (sem @types/node)
+import { createRequire } from 'module'
+const requireCjs: (id: string) => { generatePwaIcons: () => void } = createRequire(import.meta.url)
+const { generatePwaIcons } = requireCjs('./scripts/generate-pwa-icons.cjs')
+generatePwaIcons()
 
 export default {
   darkMode: ['class'],
