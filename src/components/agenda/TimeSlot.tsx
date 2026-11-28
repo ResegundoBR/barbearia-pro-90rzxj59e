@@ -59,7 +59,7 @@ export function TimeSlot({
                 !isMissed &&
                 !isCompleted &&
                 !isCanceled &&
-                'bg-amber-500 text-white hover:bg-amber-600 border-none',
+                'bg-primary text-primary-foreground hover:bg-primary/90 border-none',
               isMissed && !isFaltou && 'bg-white text-black hover:bg-white/90 border-none',
               isCompleted && 'bg-emerald-100 text-emerald-800 border-emerald-200',
               isFaltou && 'bg-red-600 text-white hover:bg-red-700 border-none',

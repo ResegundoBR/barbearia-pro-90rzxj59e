@@ -41,7 +41,7 @@ export default function RecuperarSenha() {
     <div className="min-h-dvh flex items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md shadow-lg border-border">
         <CardHeader className="space-y-2 text-center pb-6">
-          <div className="mx-auto bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-400 w-16 h-16 rounded-full flex items-center justify-center mb-4">
+          <div className="mx-auto bg-primary/15 text-primary w-16 h-16 rounded-full flex items-center justify-center mb-4">
             <KeyRound className="w-8 h-8" />
           </div>
           <CardTitle className="text-2xl font-bold">Recuperar Senha</CardTitle>
@@ -61,7 +61,10 @@ export default function RecuperarSenha() {
                   instantes.
                 </p>
               </div>
-              <Button asChild className="w-full bg-[#d99426] hover:bg-[#c48421] text-white">
+              <Button
+                asChild
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+              >
                 <Link to="/">Voltar para o login</Link>
               </Button>
             </div>
@@ -83,19 +86,19 @@ export default function RecuperarSenha() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="focus-visible:ring-amber-500"
+                    className="focus-visible:ring-primary"
                   />
                 </div>
                 <Button
                   type="submit"
-                  className="w-full bg-[#d99426] hover:bg-[#c48421] text-white font-medium py-2.5 mt-4 transition-colors"
+                  className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium py-2.5 mt-4 transition-colors"
                   disabled={isLoading || !email}
                 >
                   {isLoading ? 'Enviando...' : 'Enviar link de recuperação'}
                 </Button>
 
                 <div className="text-center mt-6">
-                  <Link to="/" className="text-sm text-amber-600 hover:text-amber-700 font-medium">
+                  <Link to="/" className="text-sm text-primary hover:text-primary/80 font-medium">
                     Voltar para o login
                   </Link>
                 </div>

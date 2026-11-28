@@ -273,7 +273,7 @@ export function RankingDashboard() {
                         <TableCell className="text-center">
                           <div className="flex justify-center gap-2">
                             {row.totalSpent >= maxSpent * 0.7 && row.totalSpent > 0 && (
-                              <Badge className="bg-amber-500 hover:bg-amber-600 gap-1 text-white">
+                              <Badge className="bg-primary hover:bg-primary/90 gap-1 text-primary-foreground">
                                 <Medal className="size-3" /> VIP
                               </Badge>
                             )}

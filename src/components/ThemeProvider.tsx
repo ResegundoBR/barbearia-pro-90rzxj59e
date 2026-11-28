@@ -1,7 +1,5 @@
 import { ThemeProvider as NextThemesProvider } from 'next-themes'
-
-/** Classe do tema fixo "Sistema" (petróleo + dourado) no <html>. */
-export const SYSTEM_THEME_CLASS = 'petroleo'
+import { SYSTEM_THEME_CLASS } from '@/components/theme-config'
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   return (

@@ -434,7 +434,7 @@ export function ProdutosTab() {
                     className={`
                       ${prod.is_active === false ? 'opacity-60 bg-muted/30' : ''}
                       ${isZeroStock ? 'bg-red-50/50 hover:bg-red-50/80 dark:bg-red-950/20 dark:hover:bg-red-950/30' : ''}
-                      ${isLowStock ? 'bg-amber-50/50 hover:bg-amber-50/80 dark:bg-amber-950/20 dark:hover:bg-amber-950/30' : ''}
+                      ${isLowStock ? 'bg-primary/5 hover:bg-primary/10' : ''}
                     `}
                   >
                     <TableCell className="font-medium whitespace-nowrap">{prod.name}</TableCell>
@@ -448,7 +448,7 @@ export function ProdutosTab() {
                             isZeroStock
                               ? 'text-red-600 font-bold'
                               : isLowStock
-                                ? 'text-amber-600 font-bold'
+                                ? 'text-primary font-bold'
                                 : ''
                           }
                         >
@@ -461,7 +461,7 @@ export function ProdutosTab() {
                         ) : isLowStock ? (
                           <Badge
                             variant="outline"
-                            className="text-[10px] px-1 py-0 h-4 text-amber-600 border-amber-600 bg-amber-50"
+                            className="text-[10px] px-1 py-0 h-4 text-primary border-primary bg-primary/10"
                           >
                             Baixo
                           </Badge>

@@ -5,7 +5,6 @@ import {
   Users,
   Package,
   BadgeDollarSign,
-  Search,
   UserCircle,
   Settings,
   LogOut,
@@ -14,6 +13,8 @@ import {
   Truck,
   Menu,
   ListOrdered,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react'
 import {
   SidebarProvider,
@@ -25,7 +26,6 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarHeader,
-  SidebarTrigger,
   SidebarInset,
   SidebarFooter,
 } from '@/components/ui/sidebar'
@@ -34,6 +34,7 @@ import { Sheet, SheetContent, SheetTrigger, SheetClose, SheetTitle } from '@/com
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/hooks/use-auth'
 import { usePermissions } from '@/hooks/use-permissions'
@@ -57,6 +58,34 @@ export default function Layout() {
   const canAccessSettings = isAdmin || hasAccess('settings')
 
   const [isProfileOpen, setIsProfileOpen] = useState(false)
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('sidebar-collapsed') === '1'
+    } catch {
+      return false
+    }
+  })
+  const toggleCollapsed = () => {
+    setCollapsed((prev) => {
+      try {
+        localStorage.setItem('sidebar-collapsed', prev ? '0' : '1')
+      } catch {
+        /* ignora storage indisponível */
+      }
+      return !prev
+    })
+  }
+  // Atalho de teclado para recolher/expandir a lateral (desktop): Ctrl+B
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault()
+        toggleCollapsed()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
   const [profileForm, setProfileForm] = useState({
     name: '',
     surname: '',
@@ -187,7 +216,7 @@ export default function Layout() {
     <span
       className={cn(
         'text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider whitespace-nowrap',
-        isLab ? 'bg-amber-500 text-amber-950' : 'bg-primary/10 text-primary',
+        isLab ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary',
       )}
     >
       {isLab ? 'LABORATÓRIO' : orgName}
@@ -195,9 +224,11 @@ export default function Layout() {
   )
 
   return (
-    <SidebarProvider>
-      <Sidebar variant="inset" className="hidden md:flex">
-        <SidebarHeader className="p-4 flex flex-col items-start gap-1">
+    <SidebarProvider open={!collapsed} onOpenChange={(o) => o === false && toggleCollapsed()}>
+      <Sidebar variant="inset" collapsible="icon" className="hidden md:flex">
+        <SidebarHeader
+          className={cn('p-4 flex flex-col items-start gap-1', collapsed && 'items-center px-2')}
+        >
           <div className="flex flex-row items-center gap-3">
             {logoUrl ? (
               <img
@@ -206,29 +237,18 @@ export default function Layout() {
                 className="h-10 max-w-[200px] object-contain drop-shadow-md"
               />
             ) : (
-              <span className="text-xl font-bold tracking-tight text-primary">BARBEARIA PRO</span>
+              !collapsed && (
+                <span className="text-xl font-bold tracking-tight text-primary">BARBEARIA PRO</span>
+              )
             )}
           </div>
-          {businessName && (
+          {businessName && !collapsed && (
             <div className="text-sm font-semibold text-muted-foreground mt-1 tracking-wide">
               {businessName}
             </div>
           )}
-          {organizationBadge}
+          {!collapsed && organizationBadge}
         </SidebarHeader>
-
-        {/* Busca global (antes na barra superior removida) */}
-        <div className="px-4 pb-2">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-            <Input
-              type="search"
-              placeholder="Buscar..."
-              aria-label="Buscar"
-              className="pl-9 bg-background border-border min-h-[40px]"
-            />
-          </div>
-        </div>
 
         <SidebarContent>
           <SidebarGroup>
@@ -254,15 +274,33 @@ export default function Layout() {
           </SidebarGroup>
         </SidebarContent>
 
-        {/* Seletor de tema (antes: plano e notificações) */}
-        <div className="px-4 pb-4">
-          <ThemeSelector />
-        </div>
-
-        <SidebarFooter className="border-t border-border p-4 flex flex-col gap-4">
-          {user && (
+        <SidebarFooter className="border-t border-sidebar-border p-3 md:p-3 flex flex-col gap-3">
+          <div className={cn('flex items-center gap-2', collapsed && 'flex-col gap-2')}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="shrink-0 min-h-[44px] min-w-[44px] md:size-8 md:min-h-0 text-muted-foreground hover:text-foreground"
+                  onClick={toggleCollapsed}
+                  aria-label={collapsed ? 'Expandir o Menu' : 'Recolher o Menu'}
+                >
+                  {collapsed ? (
+                    <PanelLeftOpen className="size-4" />
+                  ) : (
+                    <PanelLeftClose className="size-4" />
+                  )}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                {collapsed ? 'Expandir o Menu' : 'Recolher o Menu'}
+              </TooltipContent>
+            </Tooltip>
+            <ThemeSelector className={cn('flex-1 justify-center', collapsed && 'flex-col')} />
+          </div>
+          {user && !collapsed && (
             <div className="flex items-center gap-3">
-              <Avatar className="h-9 w-9">
+              <Avatar className="h-9 w-9 shrink-0">
                 <AvatarImage
                   src={user.avatar ? pb.files.getURL(user, user.avatar) : undefined}
                   alt={user.name}
@@ -338,19 +376,6 @@ export default function Layout() {
                 )}
               </div>
 
-              {/* Busca global (antes na barra superior removida) */}
-              <div className="px-4 pt-3">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-                  <Input
-                    type="search"
-                    placeholder="Buscar..."
-                    aria-label="Buscar"
-                    className="pl-9 bg-background border-border min-h-[44px]"
-                  />
-                </div>
-              </div>
-
               <ScrollArea className="flex-1">
                 <div className="flex flex-col gap-1 p-2">
                   {navItems.map((item) => {
@@ -377,11 +402,6 @@ export default function Layout() {
                 </div>
               </ScrollArea>
 
-              {/* Seletor de tema (antes: plano e notificações) */}
-              <div className="px-4 pb-4">
-                <ThemeSelector />
-              </div>
-
               <div className="p-4 border-t flex flex-col gap-4">
                 {user && (
                   <div className="flex items-center gap-3">
@@ -404,14 +424,17 @@ export default function Layout() {
                     </div>
                   </div>
                 )}
-                <Button
-                  variant="ghost"
-                  className="w-full justify-start text-destructive hover:bg-destructive/10 hover:text-destructive"
-                  onClick={handleSignOut}
-                >
-                  <LogOut className="size-4 mr-2" />
-                  Sair
-                </Button>
+                <div className="flex items-center justify-between gap-2">
+                  <Button
+                    variant="ghost"
+                    className="flex-1 justify-start text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    onClick={handleSignOut}
+                  >
+                    <LogOut className="size-4 mr-2" />
+                    Sair
+                  </Button>
+                  <ThemeSelector />
+                </div>
               </div>
             </SheetContent>
           </Sheet>

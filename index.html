@@ -9,16 +9,20 @@
     <meta property="og:image" content="/og-image.png" />
     <script>
       // Aplica o tema antes da primeira pintura (evita flash; chave = storageKey do next-themes).
-      // Temas: light / dark / system (o "Sistema" é a paleta fixa petróleo + dourado,
-      // classe .petroleo — NÃO segue o esquema claro/escuro do aparelho).
+      // Temas persistidos/aceitos: light / dark / petroleo — "petroleo" é o tema
+      // "Sistema" do seletor (petróleo + dourado) e NÃO segue o esquema do aparelho.
+      // O seletor salva exatamente esses valores via next-themes.
       try {
-        let t = localStorage.getItem('theme') || 'dark'
-        if (t === 'petroleo') t = 'system'
-        localStorage.setItem('theme', t)
+        var t = localStorage.getItem('theme') || 'dark'
+        // Migra valores antigos: 'system' (gravado pelo seletor antigo) e
+        // qualquer lixo vira o tema "petroleo", que o next-themes reconhece.
+        if (t !== 'light' && t !== 'dark' && t !== 'petroleo') {
+          t = 'petroleo'
+          localStorage.setItem('theme', t)
+        }
+        var cls = t === 'dark' ? 'dark' : t === 'light' ? 'light' : 'petroleo'
         document.documentElement.classList.remove('dark', 'light', 'petroleo')
-        document.documentElement.classList.add(
-          t === 'dark' ? 'dark' : t === 'light' ? 'light' : 'petroleo',
-        )
+        document.documentElement.classList.add(cls)
         document.documentElement.style.colorScheme = t === 'light' ? 'light' : 'dark'
       } catch (e) {}
     </script>

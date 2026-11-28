@@ -1041,7 +1041,7 @@ export default function Staff() {
                         {b.work_level === 'socio' ? 'Sócio' : 'Autônomo'}
                       </Badge>
                     </TableCell>
-                    <TableCell className="font-bold text-base text-amber-600">
+                    <TableCell className="font-bold text-base text-primary">
                       R$ {aReceber.toFixed(2)}
                     </TableCell>
                     <TableCell>
@@ -1051,9 +1051,7 @@ export default function Staff() {
                         </Badge>
                       ) : (
                         <div className="flex flex-col">
-                          <span className="font-bold text-yellow-500 dark:text-yellow-400">
-                            {displayPayDate}
-                          </span>
+                          <span className="font-bold text-primary">{displayPayDate}</span>
                           <span className="text-xs text-muted-foreground">Próx. Acerto</span>
                         </div>
                       )}
@@ -1166,12 +1164,12 @@ export default function Staff() {
                 </span>
               </CardContent>
             </Card>
-            <Card className="bg-amber-50 border-amber-100 shadow-sm">
+            <Card className="bg-primary/5 border-primary/20 shadow-sm">
               <CardContent className="p-4 flex flex-col items-center justify-center">
-                <span className="text-sm font-medium text-amber-700 uppercase tracking-wider">
+                <span className="text-sm font-medium text-primary uppercase tracking-wider">
                   Total a Pagar
                 </span>
-                <span className="text-2xl font-bold text-amber-600 mt-1">
+                <span className="text-2xl font-bold text-primary mt-1">
                   R$ {reportSummary.totalAPagar.toFixed(2)}
                 </span>
               </CardContent>
@@ -2002,7 +2000,7 @@ export default function Staff() {
 
               <div className="border-t border-dashed border-gray-400 my-4" />
 
-              <div className="space-y-1 bg-yellow-50/50 p-2 rounded border border-yellow-100">
+              <div className="space-y-1 bg-muted/50 p-2 rounded border border-border">
                 <p className="font-bold uppercase text-gray-800 text-xs mb-2">Memória de Cálculo</p>
 
                 <div className="flex justify-between text-sm text-gray-600 mb-2 border-b border-gray-200 pb-1">

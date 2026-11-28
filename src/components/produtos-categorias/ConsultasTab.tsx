@@ -184,7 +184,7 @@ export function ConsultasTab() {
                         variant={isPending ? 'outline' : 'default'}
                         className={
                           isPending
-                            ? 'text-amber-600 bg-amber-500/10 border-amber-500/20'
+                            ? 'text-primary bg-primary/10 border-primary/20'
                             : 'bg-emerald-500 hover:bg-emerald-600'
                         }
                       >

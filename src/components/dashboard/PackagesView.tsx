@@ -62,7 +62,7 @@ export function PackagesView({ packages: initialPackages }: PackagesViewProps) {
                 ) : isWarning ? (
                   <Badge
                     variant="secondary"
-                    className="bg-amber-500/10 text-amber-500 hover:bg-amber-500/20 shrink-0"
+                    className="bg-primary/10 text-primary hover:bg-primary/20 shrink-0"
                   >
                     Quase no Fim
                   </Badge>

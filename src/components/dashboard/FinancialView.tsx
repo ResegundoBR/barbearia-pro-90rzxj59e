@@ -265,12 +265,10 @@ export function FinancialView({
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Repasses (Sócios)
             </CardTitle>
-            <ArrowUpCircle className="size-4 text-amber-500" />
+            <ArrowUpCircle className="size-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-amber-500">
-              R$ {partnerTransfers.toFixed(2)}
-            </div>
+            <div className="text-2xl font-bold text-primary">R$ {partnerTransfers.toFixed(2)}</div>
           </CardContent>
         </Card>
         <Card>

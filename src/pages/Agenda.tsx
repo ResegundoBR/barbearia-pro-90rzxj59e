@@ -1429,7 +1429,7 @@ export default function Agenda() {
                                 ? 'bg-red-600 text-white border border-red-700'
                                 : status === 'Bloqueado'
                                   ? 'bg-muted text-foreground border border-border'
-                                  : 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300 border border-amber-200 dark:border-amber-500/20',
+                                  : 'bg-secondary text-secondary-foreground border border-border',
                         )}
                       >
                         {status}
@@ -1621,7 +1621,7 @@ export default function Agenda() {
                                 ? 'bg-red-600 border-red-700 text-white'
                                 : status === 'Bloqueado'
                                   ? 'bg-gray-100 border-gray-200 text-gray-800 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200'
-                                  : 'bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-950/40 dark:border-amber-800 dark:text-amber-300',
+                                  : 'bg-secondary border-border text-secondary-foreground',
                         )}
                       >
                         {status}
@@ -1751,7 +1751,7 @@ export default function Agenda() {
               </div>
 
               {clientPkgs.length > 0 && (
-                <div className="text-xs bg-amber-500/10 text-amber-600 p-2 rounded flex items-center font-medium">
+                <div className="text-xs bg-primary/10 text-primary p-2 rounded flex items-center font-medium">
                   <Check className="size-3 mr-1" /> Pacote Ativo Encontrado!
                 </div>
               )}
@@ -1770,7 +1770,7 @@ export default function Agenda() {
                   <SelectContent>
                     {clientPkgs.length > 0 && (
                       <SelectGroup>
-                        <SelectLabel className="text-amber-500 font-bold">
+                        <SelectLabel className="text-primary font-bold">
                           Pacotes do Cliente
                         </SelectLabel>
                         {clientPkgs.map((p) => (
@@ -2099,7 +2099,7 @@ export default function Agenda() {
                                   ? 'bg-red-100 text-red-800'
                                   : selectedApt.status === 'FALTOU'
                                     ? 'bg-red-600 text-white'
-                                    : 'bg-yellow-100 text-yellow-800',
+                                    : 'bg-secondary text-secondary-foreground',
                             )}
                           >
                             {selectedApt.status}
@@ -2541,7 +2541,7 @@ export default function Agenda() {
             </div>
 
             {clientPkgs.length > 0 && (
-              <div className="text-xs bg-amber-500/10 text-amber-600 p-2 rounded flex items-center font-medium">
+              <div className="text-xs bg-primary/10 text-primary p-2 rounded flex items-center font-medium">
                 <Check className="size-3 mr-1" /> Pacote Ativo Encontrado! Use-o abaixo.
               </div>
             )}
@@ -2549,13 +2549,13 @@ export default function Agenda() {
             <div className="space-y-2">
               <Label>Serviço ou Pacote</Label>
               <Select value={form.item_id} onValueChange={(v) => setForm({ ...form, item_id: v })}>
-                <SelectTrigger className={clientPkgs.length > 0 ? 'border-amber-400' : ''}>
+                <SelectTrigger className={clientPkgs.length > 0 ? 'border-primary/40' : ''}>
                   <SelectValue placeholder="Selecione..." />
                 </SelectTrigger>
                 <SelectContent>
                   {clientPkgs.length > 0 && (
                     <SelectGroup>
-                      <SelectLabel className="text-amber-500 font-bold">
+                      <SelectLabel className="text-primary font-bold">
                         Pacotes do Cliente
                       </SelectLabel>
                       {clientPkgs.map((p) => (
@@ -3108,7 +3108,7 @@ export default function Agenda() {
                               ? 'bg-red-100 text-red-800'
                               : selectedApt.status === 'FALTOU'
                                 ? 'bg-red-600 text-white'
-                                : 'bg-yellow-100 text-yellow-800',
+                                : 'bg-secondary text-secondary-foreground',
                         )}
                       >
                         {selectedApt.status}

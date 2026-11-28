@@ -166,7 +166,7 @@ export function PurchasesTab() {
                         className={
                           purchase.status === 'received'
                             ? 'bg-green-100 text-green-800 hover:bg-green-100 border-none'
-                            : 'bg-yellow-100 text-yellow-800 hover:bg-yellow-100 border-none'
+                            : 'bg-primary/10 text-primary hover:bg-primary/10 border-none'
                         }
                       >
                         {purchase.status === 'received' ? 'Recebido' : 'Pendente'}

@@ -689,7 +689,7 @@ export default function Fila() {
                             className={cn(
                               'size-9 rounded-full flex items-center justify-center shrink-0 shadow-xs font-bold text-xs',
                               isWaiting
-                                ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400'
+                                ? 'bg-primary/10 text-primary'
                                 : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400',
                             )}
                           >
@@ -717,7 +717,7 @@ export default function Fila() {
                           className={cn(
                             'px-2 py-0.5 text-[11px] font-bold rounded-full border shrink-0',
                             isWaiting
-                              ? 'bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-950/40 dark:border-amber-800 dark:text-amber-300'
+                              ? 'bg-primary/10 border-primary/30 text-primary'
                               : 'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300',
                           )}
                         >
@@ -1331,7 +1331,7 @@ export default function Fila() {
                             className={cn(
                               'size-12 rounded-full flex items-center justify-center shrink-0 shadow-sm',
                               isWaiting
-                                ? 'bg-amber-100 text-amber-600'
+                                ? 'bg-primary/15 text-primary'
                                 : 'bg-emerald-100 text-emerald-600',
                             )}
                           >
@@ -1361,7 +1361,7 @@ export default function Fila() {
                                 className={cn(
                                   'px-2.5 py-0.5 text-xs font-semibold rounded-full border',
                                   isWaiting
-                                    ? 'bg-amber-50 border-amber-200 text-amber-700'
+                                    ? 'bg-primary/10 border-primary/30 text-primary'
                                     : 'bg-emerald-50 border-emerald-200 text-emerald-700',
                                 )}
                               >

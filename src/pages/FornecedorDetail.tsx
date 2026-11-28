@@ -249,7 +249,7 @@ export default function FornecedorDetail() {
                               {purch.expand?.product_id?.name || 'Produto Excluído'}
                             </p>
                             {status === 'pending' ? (
-                              <span className="bg-yellow-500/10 text-yellow-500 border border-yellow-500/20 text-[10px] font-medium px-2 py-0.5 rounded-full">
+                              <span className="bg-primary/10 text-primary border border-primary/20 text-[10px] font-medium px-2 py-0.5 rounded-full">
                                 Pendente
                               </span>
                             ) : (

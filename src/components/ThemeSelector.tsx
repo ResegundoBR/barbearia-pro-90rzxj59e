@@ -1,73 +1,74 @@
 import { useEffect, useState } from 'react'
 import { useTheme } from 'next-themes'
 import { Monitor, Moon, Sun } from 'lucide-react'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+import { SYSTEM_THEME_CLASS } from '@/components/theme-config'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 
 /** Temas do seletor. "system" é o tema fixo da marca (petróleo + dourado),
- *  mapeado para a classe .petroleo no <html> — não segue o esquema do aparelho. */
+ *  mapeado para o tema "petroleo" do next-themes — não segue o esquema do aparelho. */
 export const THEME_OPTIONS = [
   { value: 'light', label: 'Claro', icon: Sun },
   { value: 'dark', label: 'Escuro', icon: Moon },
   { value: 'system', label: 'Sistema', icon: Monitor },
 ] as const
 
-const VALUE_TO_CLASS: Record<string, string> = {
+/** Valor do seletor ("system") → tema real do next-themes ("petroleo"). */
+const VALUE_TO_THEME: Record<string, string> = {
   light: 'light',
   dark: 'dark',
-  system: 'petroleo',
+  system: SYSTEM_THEME_CLASS,
 }
 
-export function ThemeSelector() {
-  const { theme, setTheme, resolvedTheme } = useTheme()
+/** Tema real do next-themes → valor lógico do seletor. */
+const THEME_TO_VALUE: Record<string, string> = {
+  light: 'light',
+  dark: 'dark',
+  [SYSTEM_THEME_CLASS]: 'system',
+}
+
+export function ThemeSelector({ className }: { className?: string }) {
+  const { theme, setTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => setMounted(true), [])
 
-  // Evita divergência entre servidor e cliente na hidratação
-  if (!mounted) {
-    return (
-      <Button variant="outline" className="w-full justify-start gap-2 h-9 min-h-[44px]" disabled>
-        <Sun className="size-4" />
-        <span className="text-sm">Tema</span>
-      </Button>
-    )
+  const current = mounted ? (THEME_TO_VALUE[theme ?? 'dark'] ?? 'light') : null
+
+  const apply = (value: string) => {
+    setTheme(VALUE_TO_THEME[value] ?? 'dark')
   }
 
-  const isDark = resolvedTheme === 'dark'
-  const currentLabel =
-    THEME_OPTIONS.find((o) => o.value === theme)?.label ?? (isDark ? 'Escuro' : 'Claro')
-
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="outline"
-          className="w-full justify-start gap-2 h-9 min-h-[44px] md:h-9 md:min-h-0"
-          aria-label={`Tema atual: ${currentLabel}. Alterar tema`}
-        >
-          {(() => {
-            const Icon = THEME_OPTIONS.find((o) => o.value === theme)?.icon ?? (isDark ? Moon : Sun)
-            return <Icon className="size-4" />
-          })()}
-          <span className="text-sm">{currentLabel}</span>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" side={mounted ? 'top' : undefined} className="w-40">
-        <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
-          {THEME_OPTIONS.map(({ value, label, icon: Icon }) => (
-            <DropdownMenuRadioItem key={value} value={value}>
-              <Icon className="size-4 mr-2" /> {label}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <TooltipProvider delayDuration={300}>
+      <div
+        className={cn('flex items-center gap-1', className)}
+        role="group"
+        aria-label="Selecionar tema"
+      >
+        {THEME_OPTIONS.map(({ value, label, icon: Icon }) => (
+          <Tooltip key={value}>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={() => apply(value)}
+                aria-pressed={current === value}
+                aria-label={`Tema ${label}`}
+                className={cn(
+                  'inline-flex h-8 w-8 items-center justify-center rounded-md border transition-colors',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+                  current === value
+                    ? 'bg-primary/15 text-primary border-primary/40'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground border-transparent',
+                )}
+              >
+                <Icon className="size-4" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="top">{label}</TooltipContent>
+          </Tooltip>
+        ))}
+      </div>
+    </TooltipProvider>
   )
 }

@@ -185,7 +185,7 @@ export default function Fornecedores() {
                       ) && (
                         <Badge
                           variant="secondary"
-                          className="bg-amber-500 text-white hover:bg-amber-600 border-0 ml-2 shadow-sm font-semibold tracking-wide"
+                          className="bg-primary text-primary-foreground hover:bg-primary/90 border-0 ml-2 shadow-sm font-semibold tracking-wide"
                         >
                           <Clock className="w-3 h-3 mr-1" />
                           Compra Pendente
