@@ -26,8 +26,15 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Inter var', 'SF Pro Display', 'system-ui', 'sans-serif'],
-        display: ['SF Pro Display', 'Inter var', 'system-ui', 'sans-serif'],
+        sans: ['Inter var', 'Inter', 'SF Pro Display', 'system-ui', 'sans-serif'],
+        display: [
+          'Space Grotesk',
+          'Inter var',
+          'Inter',
+          'SF Pro Display',
+          'system-ui',
+          'sans-serif',
+        ],
       },
       colors: {
         border: 'hsl(var(--border))',

@@ -7,6 +7,20 @@
     <meta name="description" content="La Barberiá" />
     <meta name="author" content="Skip (https://goskip.dev)" />
     <meta property="og:image" content="/og-image.png" />
+    <!-- Fontes carregadas antes da primeira pintura (evita flash de fonte):
+         Inter = corpo/tabelas/formulários; Space Grotesk = títulos, números
+         grandes e destaques. Ambas com font-display: swap no Google Fonts. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    />
     <script>
       // Aplica o tema antes da primeira pintura (evita flash; chave = storageKey do next-themes).
       // Temas persistidos/aceitos: light / dark / petroleo — "petroleo" é o tema

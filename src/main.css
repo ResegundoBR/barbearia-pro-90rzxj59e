@@ -1,10 +1,51 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  /* ============================================================
+     TIPOGRAFIA — par Inter (corpo) + Space Grotesk (destaque).
+     Inter cobre tabelas, formulários, listas e textos corridos.
+     Space Grotesk entra em títulos (h1–h6, CardTitle/DialogTitle),
+     números grandes e destaques (.text-gradient). Válido nos 3 temas —
+     a paleta é só cor; a tipografia fica por cima de todas elas.
+     ============================================================ */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: 'Space Grotesk', 'Inter var', system-ui, sans-serif;
+    letter-spacing: -0.015em;
+  }
+
+  /* Números grandes e destaques: tudo a partir de text-lg herda a fonte
+     de destaque (valores em R$, contagens, totais). Texto menor (labels,
+     tabela, formulário) continua na Inter. */
+  .text-lg,
+  .text-xl,
+  .text-2xl,
+  .text-3xl,
+  .text-4xl,
+  .text-5xl,
+  .text-6xl {
+    font-family: 'Space Grotesk', 'Inter var', system-ui, sans-serif;
+  }
+
+  .text-gradient {
+    font-family: 'Space Grotesk', 'Inter var', system-ui, sans-serif;
+  }
+
+  /* Botões, badges e inputs voltam explicitamente à Inter — é corpo da
+     aplicação (tabelas e formulários), não destaque. */
+  button,
+  input,
+  select,
+  textarea,
+  [role='button'] {
+    font-family: 'Inter var', 'SF Pro Display', system-ui, sans-serif;
+  }
   /* ============================================================
      TEMA "CLARO" — off-white quente (#F5F3EF), cards brancos,
      accent AZUL PETRÓLEO ESCURO (#155E63). Sem branco puro no
