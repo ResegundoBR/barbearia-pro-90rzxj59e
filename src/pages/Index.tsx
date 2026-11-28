@@ -284,6 +284,15 @@ export default function Index() {
     return d >= periodStart && d <= periodEnd
   }
 
+  // Coerção defensiva: campos numéricos do PocketBase podem chegar como string
+  // (import legado, expand, etc.) e `acc + valor` viraria concatenação, derrubando
+  // o render com "x.toFixed is not a function" no ErrorBoundary.
+  const toNum = (v: any) => {
+    if (typeof v === 'number') return Number.isFinite(v) ? v : 0
+    const n = parseFloat(v)
+    return Number.isFinite(n) ? n : 0
+  }
+
   const loggedInBarber = barbers.find((b) => b.user_id === user?.id || b.name === user?.name)
   const effectiveBarberFilter = canFilterBarbers ? barberFilter : loggedInBarber?.id || 'all'
 
@@ -336,18 +345,18 @@ export default function Index() {
 
   const periodRevenue = completedPeriod.reduce(
     (acc, curr) =>
-      acc + (curr.client_package_id ? 0 : curr.price || curr.expand?.service_id?.price || 0),
+      acc + (curr.client_package_id ? 0 : toNum(curr.price || curr.expand?.service_id?.price)),
     0,
   )
 
   const productRevenue = productPurchasesPeriod.reduce(
-    (acc, curr) => acc + (curr.price_at_sale || curr.expand?.product_id?.price || 0),
+    (acc, curr) => acc + toNum(curr.price_at_sale || curr.expand?.product_id?.price),
     0,
   )
 
   const packagesPeriod = filteredPackages.filter((p) => isInPeriod(p.created))
   const packagesRevenue = packagesPeriod.reduce(
-    (acc, curr) => acc + (curr.expand?.package_id?.price || 0),
+    (acc, curr) => acc + toNum(curr.expand?.package_id?.price),
     0,
   )
 
@@ -388,7 +397,7 @@ export default function Index() {
 
   const calcApptRevenue = (a: any) => {
     if (a.client_package_id) return 0
-    return a.price || a.expand?.service_id?.price || 0
+    return toNum(a.price || a.expand?.service_id?.price)
   }
 
   const tomorrow = addDays(startOfDay(new Date()), 1)
@@ -567,7 +576,7 @@ export default function Index() {
 
     completedPeriod.forEach((a) => {
       const name = a.expand?.service_id?.name || 'Serviço Avulso'
-      const price = a.client_package_id ? 0 : a.price || a.expand?.service_id?.price || 0
+      const price = a.client_package_id ? 0 : toNum(a.price || a.expand?.service_id?.price)
       if (!counts[name]) counts[name] = { name, type: 'Serviço', count: 0, revenue: 0 }
       counts[name].count++
       counts[name].revenue += price
@@ -575,7 +584,7 @@ export default function Index() {
 
     productPurchasesPeriod.forEach((p) => {
       const name = p.expand?.product_id?.name || 'Produto Avulso'
-      const price = p.price_at_sale || p.expand?.product_id?.price || 0
+      const price = toNum(p.price_at_sale || p.expand?.product_id?.price)
       if (!counts[name]) counts[name] = { name, type: 'Produto', count: 0, revenue: 0 }
       counts[name].count++
       counts[name].revenue += price
@@ -583,7 +592,7 @@ export default function Index() {
 
     packagesPeriod.forEach((pkg) => {
       const name = pkg.expand?.package_id?.name || 'Pacote Avulso'
-      const price = pkg.expand?.package_id?.price || 0
+      const price = toNum(pkg.expand?.package_id?.price)
       if (!counts[name]) counts[name] = { name, type: 'Pacote', count: 0, revenue: 0 }
       counts[name].count++
       counts[name].revenue += price
@@ -603,7 +612,7 @@ export default function Index() {
         typeof rawDate === 'string' && rawDate.length >= 10 ? rawDate.substring(0, 10) : null
       if (!d) return
       if (!dataMap[d]) dataMap[d] = { date: d, services: 0, products: 0 }
-      dataMap[d].services += a.client_package_id ? 0 : a.price || a.expand?.service_id?.price || 0
+      dataMap[d].services += a.client_package_id ? 0 : toNum(a.price || a.expand?.service_id?.price)
     })
 
     productPurchasesPeriod.forEach((p) => {
@@ -612,7 +621,7 @@ export default function Index() {
         typeof rawDate === 'string' && rawDate.length >= 10 ? rawDate.substring(0, 10) : null
       if (!d) return
       if (!dataMap[d]) dataMap[d] = { date: d, services: 0, products: 0 }
-      dataMap[d].products += p.price_at_sale || p.expand?.product_id?.price || 0
+      dataMap[d].products += toNum(p.price_at_sale || p.expand?.product_id?.price)
     })
 
     packagesPeriod.forEach((pkg) => {
@@ -621,7 +630,7 @@ export default function Index() {
         typeof rawDate === 'string' && rawDate.length >= 10 ? rawDate.substring(0, 10) : null
       if (!d) return
       if (!dataMap[d]) dataMap[d] = { date: d, services: 0, products: 0 }
-      dataMap[d].services += pkg.expand?.package_id?.price || 0
+      dataMap[d].services += toNum(pkg.expand?.package_id?.price)
     })
 
     const sortedDates = Object.keys(dataMap).sort()
@@ -865,7 +874,7 @@ export default function Index() {
     let onDemandProd = 0
 
     completedPeriod.forEach((a) => {
-      const dur = a.expand?.service_id?.duration_minutes || 0
+      const dur = toNum(a.expand?.service_id?.duration_minutes)
       const b = barbers.find((bar) => bar.id === a.barber_id)
       if (b?.work_regime === 'on_demand') {
         onDemandProd += dur
@@ -971,7 +980,7 @@ export default function Index() {
     const mix: Record<string, number> = {}
     completedPeriod.forEach((a) => {
       const name = a.expand?.service_id?.name || 'Serviço Avulso'
-      const price = a.client_package_id ? 0 : a.price || a.expand?.service_id?.price || 0
+      const price = a.client_package_id ? 0 : toNum(a.price || a.expand?.service_id?.price)
       mix[name] = (mix[name] || 0) + price
     })
     return Object.entries(mix)
@@ -984,7 +993,7 @@ export default function Index() {
     const mix: Record<string, number> = {}
     productPurchasesPeriod.forEach((p) => {
       const name = p.expand?.product_id?.name || 'Produto Avulso'
-      const price = p.price_at_sale || p.expand?.product_id?.price || 0
+      const price = toNum(p.price_at_sale || p.expand?.product_id?.price)
       mix[name] = (mix[name] || 0) + price
     })
     return Object.entries(mix)
@@ -1023,7 +1032,7 @@ export default function Index() {
     const barberUsed = completedPeriod
       .filter((a) => a.barber_id === barberId)
       .reduce((acc, a) => {
-        return acc + (a.expand?.service_id?.duration_minutes || 0)
+        return acc + toNum(a.expand?.service_id?.duration_minutes)
       }, 0)
 
     if (barber?.work_regime === 'on_demand') {
@@ -1547,12 +1556,12 @@ export default function Index() {
                               acc +
                               (a.client_package_id
                                 ? 0
-                                : a.price || a.expand?.service_id?.price || 0),
+                                : toNum(a.price || a.expand?.service_id?.price)),
                             0,
                           ) +
-                          barberPurchases.reduce((acc, p) => acc + (p.price_at_sale || 0), 0) +
+                          barberPurchases.reduce((acc, p) => acc + toNum(p.price_at_sale), 0) +
                           barberPackages.reduce(
-                            (acc, pkg) => acc + (pkg.expand?.package_id?.price || 0),
+                            (acc, pkg) => acc + toNum(pkg.expand?.package_id?.price),
                             0,
                           )
 
@@ -2120,7 +2129,7 @@ export default function Index() {
                   {aptsTomorrowList.map((a) => {
                     const price = a.client_package_id
                       ? 0
-                      : a.price || a.expand?.service_id?.price || 0
+                      : toNum(a.price || a.expand?.service_id?.price)
                     return (
                       <TableRow key={a.id}>
                         <TableCell>{a.time}</TableCell>
@@ -2311,7 +2320,7 @@ export default function Index() {
                           R${' '}
                           {(a.client_package_id
                             ? 0
-                            : a.price || a.expand?.service_id?.price || 0
+                            : toNum(a.price || a.expand?.service_id?.price)
                           ).toFixed(2)}
                         </TableCell>
                       </TableRow>
@@ -2334,7 +2343,7 @@ export default function Index() {
                         <TableCell>{p.expand?.product_id?.name || 'Produto'}</TableCell>
                         <TableCell>{p.expand?.barber_id?.name || '-'}</TableCell>
                         <TableCell className="text-right text-emerald-500 font-medium">
-                          R$ {(p.price_at_sale || p.expand?.product_id?.price || 0).toFixed(2)}
+                          R$ {toNum(p.price_at_sale || p.expand?.product_id?.price).toFixed(2)}
                         </TableCell>
                       </TableRow>
                     ))}
@@ -2352,7 +2361,7 @@ export default function Index() {
                         <TableCell>{pkg.expand?.package_id?.name || 'Pacote'}</TableCell>
                         <TableCell>{pkg.expand?.barber_id?.name || '-'}</TableCell>
                         <TableCell className="text-right text-emerald-500 font-medium">
-                          R$ {(pkg.expand?.package_id?.price || 0).toFixed(2)}
+                          R$ {toNum(pkg.expand?.package_id?.price).toFixed(2)}
                         </TableCell>
                       </TableRow>
                     ))}

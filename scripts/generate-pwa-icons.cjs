@@ -1,11 +1,12 @@
-// Gera os ícones PWA (192, 512 e maskable-512) em public/pwa/.
+// Gera os ícones PWA (192, 512 e maskable-512) em public/icons/.
 // PNG escrito à mão: IHDR + IDAT (zlib do Node) + IEND, sem dependências.
 // Ícone: fundo azul petróleo (#072227), navalha estilizada dourada (#D99426).
+// Rodado automaticamente antes de cada build (script "prebuild").
 const zlib = require('zlib')
 const fs = require('fs')
 const path = require('path')
 
-const OUT = path.join(__dirname, '..', 'public', 'pwa')
+const OUT = path.join(__dirname, '..', 'public', 'icons')
 fs.mkdirSync(OUT, { recursive: true })
 
 function crc32(buf) {

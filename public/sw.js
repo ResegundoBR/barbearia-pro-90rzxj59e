@@ -12,9 +12,9 @@ const SHELL_ASSETS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/pwa/icon-192.png',
-  '/pwa/icon-512.png',
-  '/pwa/maskable-512.png',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/icons/maskable-512.png',
   '/favicon.ico',
 ]
 
@@ -50,7 +50,7 @@ function isShellRequest(url, request) {
     url.pathname === '/index.html' ||
     url.pathname === '/manifest.webmanifest' ||
     url.pathname.startsWith('/assets/') ||
-    url.pathname.startsWith('/pwa/') ||
+    url.pathname.startsWith('/icons/') ||
     url.pathname === '/favicon.ico' ||
     url.pathname === '/og-image.png'
   )
