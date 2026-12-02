@@ -516,7 +516,8 @@ export default function Agenda() {
     setDetailOpen(true)
   }
 
-  const handleUpdateBooking = async () => {
+  const handleUpdateBooking = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault()
     if (!editForm.barber_id || !editForm.service_id || !editForm.date || !editForm.time) {
       return toast({ title: 'Preencha os campos obrigatórios.', variant: 'destructive' })
     }
@@ -546,6 +547,34 @@ export default function Agenda() {
     const m = (i % 4) * 15
     return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`
   })
+
+  // Horários ocupados (não-Cancelado/FALTOU) do barbeiro + data escolhidos no
+  // formulário — usados para desabilitar as opções no Select de Horário.
+  const bookedSlotsForForm = useMemo(() => {
+    if (!form.date || !isValid(form.date) || !form.barber_id) return new Set<string>()
+    const dayStr = format(form.date, 'yyyy-MM-dd')
+    const slots = new Set<string>()
+    data.apts.forEach((a) => {
+      if (a.barber_id !== form.barber_id) return
+      if (a.status === 'Cancelado' || a.status === 'FALTOU') return
+      if (!a.date || !a.date.startsWith(dayStr)) return
+      const toMin = (hhmm: string) => {
+        const [h, m] = String(hhmm || '')
+          .split(':')
+          .map(Number)
+        if (isNaN(h) || isNaN(m)) return null
+        return h * 60 + m
+      }
+      const start = toMin(a.time)
+      const end = toMin(a.end_time)
+      if (start === null || end === null) return
+      timeSlots.forEach((slot) => {
+        const slotStart = toMin(slot)
+        if (slotStart !== null && slotStart < end && start < slotStart + 15) slots.add(slot)
+      })
+    })
+    return slots
+  }, [data.apts, form.barber_id, form.date, timeSlots])
 
   const clientPkgs = data.packages.filter(
     (p) =>
@@ -1831,8 +1860,9 @@ export default function Agenda() {
                     </SelectTrigger>
                     <SelectContent className="max-h-[200px]">
                       {timeSlots.map((t) => (
-                        <SelectItem key={t} value={t}>
+                        <SelectItem key={t} value={t} disabled={bookedSlotsForForm.has(t)}>
                           {t}
+                          {bookedSlotsForForm.has(t) ? ' (ocupado)' : ''}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -1860,7 +1890,13 @@ export default function Agenda() {
               </div>
             </div>
             <DialogFooter>
-              <Button onClick={handleBooking} className="w-full min-h-[44px] font-bold">
+              <Button
+                onClick={(ev) => {
+                  ev.preventDefault()
+                  handleBooking()
+                }}
+                className="w-full min-h-[44px] font-bold"
+              >
                 Confirmar Agendamento
               </Button>
             </DialogFooter>
@@ -2616,8 +2652,9 @@ export default function Agenda() {
                   </SelectTrigger>
                   <SelectContent className="max-h-[200px]">
                     {timeSlots.map((t) => (
-                      <SelectItem key={t} value={t}>
+                      <SelectItem key={t} value={t} disabled={bookedSlotsForForm.has(t)}>
                         {t}
+                        {bookedSlotsForForm.has(t) ? ' (ocupado)' : ''}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -2645,7 +2682,13 @@ export default function Agenda() {
             </div>
           </div>
           <DialogFooter>
-            <Button onClick={handleBooking} className="w-full">
+            <Button
+              onClick={(ev) => {
+                ev.preventDefault()
+                handleBooking()
+              }}
+              className="w-full"
+            >
               Confirmar Agendamento
             </Button>
           </DialogFooter>
