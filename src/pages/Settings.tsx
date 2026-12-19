@@ -34,7 +34,7 @@ import { Badge } from '@/components/ui/badge'
 import { CategoriasTab } from '@/pages/produtos-categorias/CategoriasTab'
 import { Switch } from '@/components/ui/switch'
 import { usePermissions } from '@/hooks/use-permissions'
-import PlanSelector from '@/components/PlanSelector'
+import { PlanSelector } from '@/components/PlanSelector'
 
 export default function Settings() {
   const { user } = useAuth()
@@ -528,11 +528,21 @@ export default function Settings() {
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto pb-10 animate-fade-in">
-      <div>
-        <h2 className="text-3xl font-bold tracking-tight">Configurações do Sistema</h2>
-        <p className="text-muted-foreground">
-          Gerencie a identidade visual e as categorias de serviços e produtos.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight">Configurações do Sistema</h2>
+          <p className="text-muted-foreground">
+            Gerencie a identidade visual e as categorias de serviços e produtos.
+          </p>
+        </div>
+        {isSystemOwner && (
+          <Button asChild className="shrink-0">
+            <Link to="/nova-barbearia">
+              <Plus className="size-4 mr-2" />
+              Nova Barbearia
+            </Link>
+          </Button>
+        )}
       </div>
 
       <Tabs defaultValue="geral" className="w-full">
