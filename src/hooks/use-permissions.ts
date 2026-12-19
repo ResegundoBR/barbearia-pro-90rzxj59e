@@ -92,14 +92,24 @@ export function usePermissions() {
     if (isAdmin && (!plan || plan === 'completo')) return true
     if (isAdmin) {
       // Dono do sistema na org Simples: o plano também é teto para ele,
-      // exceto Configurações (onde ele troca o plano).
+      // exceto Configurações (onde ele troca o plano). Dentro do teto, o dono
+      // enxerga os módulos do preset Simples, incluindo os blocos extras.
       if (module === 'settings') return true
-      return false
+      return (
+        modulesForPlan(plan).includes(module) ||
+        SIMPLE_PLAN_EXTRAS.includes(module as (typeof SIMPLE_PLAN_EXTRAS)[number])
+      )
     }
     if (allowedModules.includes('*')) return true
 
-    if ((module === 'settings' || module === 'users') && user?.access_level === 'Socio') return true
-    if ((module === 'users' || module === 'staff') && user?.access_level === 'Autonomo') return true
+    if ((module === 'settings' || module === 'users') && user?.access_level === 'Socio') {
+      // Teto do plano também vale para Sócio: org Simples não abre /users.
+      return plan === 'completo' || module === 'settings' || allowedModules.includes(module)
+    }
+    if ((module === 'users' || module === 'staff') && user?.access_level === 'Autonomo') {
+      // No Simples, /users fica de fora (usuários/acessos são do Completo).
+      return plan === 'completo' || module === 'staff' || allowedModules.includes(module)
+    }
 
     if (
       module.startsWith('staff_') &&

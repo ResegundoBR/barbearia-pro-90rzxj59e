@@ -29,7 +29,7 @@ export function PlanSelector() {
     setPlanLocal(next) // reflete menu/rotas na hora (otimista)
     try {
       if (orgId) {
-        await pb.collection('organizations').update(orgId, { plan: next })
+        await pb.collection('organizations').update(orgId, { billing_plan: next })
       }
       toast({ title: `Plano alterado para ${PLAN_LABELS[next]}` })
     } catch (err) {

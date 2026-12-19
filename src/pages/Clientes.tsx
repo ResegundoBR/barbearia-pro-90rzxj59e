@@ -50,6 +50,7 @@ import { useToast } from '@/hooks/use-toast'
 import { useRealtime } from '@/hooks/use-realtime'
 import { useAuth } from '@/hooks/use-auth'
 import { usePermissions } from '@/hooks/use-permissions'
+import { useOrgPlan } from '@/hooks/use-org-plan'
 import { cn, getContrastColor } from '@/lib/utils'
 
 const applyPhoneMask = (v: string) => {

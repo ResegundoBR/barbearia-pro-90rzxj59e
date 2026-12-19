@@ -3,9 +3,17 @@ import pb from '@/lib/pocketbase/client'
 import { useAuth } from '@/hooks/use-auth'
 import { MODULES_BY_PLAN, type OrgPlan } from '@/lib/plan'
 
-// Cache em nível de módulo: evita refetch a cada troca de tela; invalidado no logout/signIn.
+// Cache em nível de módulo + pub/sub: quando o dono troca o plano, TODOS os
+// consumidores (Layout, use-permissions, telas) re-renderizam na hora.
 let cachedPlan: OrgPlan | null = null
 let planPromise: Promise<OrgPlan> | null = null
+const listeners = new Set<(p: OrgPlan) => void>()
+
+function setGlobalPlan(p: OrgPlan) {
+  cachedPlan = p
+  planPromise = Promise.resolve(p)
+  listeners.forEach((fn) => fn(p))
+}
 
 function invalidatePlanCache() {
   cachedPlan = null
@@ -43,6 +51,13 @@ export function useOrgPlan() {
   const [loadingPlan, setLoadingPlan] = useState(!cachedPlan)
 
   useEffect(() => {
+    listeners.add(setPlan)
+    return () => {
+      listeners.delete(setPlan)
+    }
+  }, [])
+
+  useEffect(() => {
     if (!user?.organization_id) {
       setLoadingPlan(false)
       return
@@ -64,11 +79,7 @@ export function useOrgPlan() {
     })
   }, [user?.organization_id])
 
-  const setPlanLocal = (p: OrgPlan) => {
-    cachedPlan = p
-    planPromise = Promise.resolve(p)
-    setPlan(p)
-  }
+  const setPlanLocal = (p: OrgPlan) => setGlobalPlan(p)
 
   return { plan, setPlanLocal, loadingPlan }
 }
