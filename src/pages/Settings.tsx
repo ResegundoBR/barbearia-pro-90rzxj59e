@@ -34,10 +34,11 @@ import { Badge } from '@/components/ui/badge'
 import { CategoriasTab } from '@/pages/produtos-categorias/CategoriasTab'
 import { Switch } from '@/components/ui/switch'
 import { usePermissions } from '@/hooks/use-permissions'
+import PlanSelector from '@/components/PlanSelector'
 
 export default function Settings() {
   const { user } = useAuth()
-  const { isAdmin } = usePermissions()
+  const { isAdmin, isSystemOwner } = usePermissions()
   const { toast } = useToast()
 
   const [logoConfigId, setLogoConfigId] = useState<string>('')
@@ -664,6 +665,21 @@ export default function Settings() {
         </TabsContent>
 
         <TabsContent value="geral" className="space-y-4">
+          {isSystemOwner && (
+            <Card className="max-w-2xl border-border shadow-sm">
+              <CardHeader>
+                <CardTitle>Plano da Barbearia</CardTitle>
+                <CardDescription>
+                  Controle exclusivo do dono do sistema: altera o plano da barbearia selecionada
+                  (Simples ou Completo).
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <PlanSelector />
+              </CardContent>
+            </Card>
+          )}
+
           <Card className="max-w-2xl border-border shadow-sm">
             <CardHeader>
               <CardTitle>Identidade Visual</CardTitle>

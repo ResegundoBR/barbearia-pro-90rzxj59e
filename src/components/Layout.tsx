@@ -40,7 +40,6 @@ import { useAuth } from '@/hooks/use-auth'
 import { usePermissions } from '@/hooks/use-permissions'
 import { useOrgPlan, modulesForPlan } from '@/hooks/use-org-plan'
 import { PLAN_LABELS, type OrgPlan } from '@/lib/plan'
-import { PlanSelector } from '@/components/PlanSelector'
 import pb from '@/lib/pocketbase/client'
 import { useState, useEffect } from 'react'
 import { useToast } from '@/hooks/use-toast'
@@ -57,7 +56,7 @@ export default function Layout() {
   const [businessName, setBusinessName] = useState('')
   const [organization, setOrganization] = useState<any>(null)
 
-  const { hasAccess, isAdmin, isSystemOwner } = usePermissions()
+  const { hasAccess, isAdmin } = usePermissions()
   const { plan, loadingPlan } = useOrgPlan()
   const canAccessSettings = isAdmin || hasAccess('settings')
   const planAllows = (module: string) =>
@@ -336,11 +335,6 @@ export default function Layout() {
             </Tooltip>
             <ThemeSelector className={cn('flex-1 justify-center', collapsed && 'flex-col')} />
           </div>
-          {isSystemOwner && !collapsed && (
-            <div className="pt-1">
-              <PlanSelector />
-            </div>
-          )}
           {user && !collapsed && (
             <div className="flex items-center gap-3">
               <Avatar className="h-9 w-9 shrink-0">
@@ -416,11 +410,6 @@ export default function Layout() {
                 )}
                 {organization && !businessName && (
                   <div className="flex items-center">{organizationBadge}</div>
-                )}
-                {isSystemOwner && (
-                  <div className="mt-2 w-full">
-                    <PlanSelector />
-                  </div>
                 )}
               </div>
 
