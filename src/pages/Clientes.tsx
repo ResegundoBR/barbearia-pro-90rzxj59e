@@ -77,6 +77,8 @@ const defForm = {
 export default function Clientes() {
   const { user } = useAuth()
   const { hasAccess } = usePermissions()
+  const { plan } = useOrgPlan()
+  const planAllowsRanking = !plan || plan === 'completo'
   const [clients, setClients] = useState<any[]>([])
   const [barbers, setBarbers] = useState<any[]>([])
   const [isOpen, setIsOpen] = useState(false)
@@ -227,9 +229,8 @@ export default function Clientes() {
       <Tabs defaultValue="lista">
         <TabsList className="mb-4">
           <TabsTrigger value="lista">Lista de Clientes</TabsTrigger>
-          {(user?.access_level === 'Admin' || user?.access_level === 'Socio') && (
-            <TabsTrigger value="ranking">Fidelidade e Rankings</TabsTrigger>
-          )}
+          {(user?.access_level === 'Admin' || user?.access_level === 'Socio') &&
+            planAllowsRanking && <TabsTrigger value="ranking">Fidelidade e Rankings</TabsTrigger>}
         </TabsList>
         <TabsContent value="lista" className="space-y-4 mt-0">
           <div className="flex flex-col sm:flex-row items-center gap-4 mb-4">

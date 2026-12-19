@@ -1,6 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import pb from '@/lib/pocketbase/client'
 import { useAuth } from '@/hooks/use-auth'
+import { useOrgPlan, modulesForPlan } from '@/hooks/use-org-plan'
+import { SIMPLE_PLAN_EXTRAS } from '@/lib/plan'
 
 const defaultPerms = {
   Admin: ['*'],
@@ -36,11 +38,15 @@ let permsPromise: Promise<any> | null = null
 
 export function usePermissions() {
   const { user } = useAuth()
+  const { plan } = useOrgPlan()
 
-  const isAdmin =
-    user?.access_level === 'Admin' ||
+  // Dono do SISTEMA (Reginaldo) — identifica quem pode trocar o plano da org.
+  // alissonmayer7@gmail.com é administrador técnico (cofundador) e também vê o seletor.
+  const isSystemOwner =
     user?.email === 'reginaldo.segundo@planagroup.com.br' ||
     user?.email === 'alissonmayer7@gmail.com'
+
+  const isAdmin = user?.access_level === 'Admin' || isSystemOwner
 
   const [rolePerms, setRolePerms] = useState<any>(cachedPerms || defaultPerms)
   const [loadingPerms, setLoadingPerms] = useState(!cachedPerms)
@@ -69,13 +75,27 @@ export function usePermissions() {
     })
   }, [])
 
-  const allowedModules =
-    rolePerms[user?.access_level || 'Autonomo'] ||
-    defaultPerms[user?.access_level as keyof typeof defaultPerms] ||
-    []
+  const allowedModules = useMemo(() => {
+    const roleList =
+      rolePerms[user?.access_level || 'Autonomo'] ||
+      defaultPerms[user?.access_level as keyof typeof defaultPerms] ||
+      []
+
+    // Interseção: plano da organização ∩ permissões do perfil.
+    // O plano é o TETO; dentro dele, valem as permissões de perfil.
+    const planModules = modulesForPlan(plan)
+    if (planModules.includes('*')) return roleList
+    return roleList.includes('*') ? planModules : roleList.filter((m) => planModules.includes(m))
+  }, [rolePerms, user?.access_level, plan])
 
   const hasAccess = (module: string) => {
-    if (isAdmin) return true
+    if (isAdmin && (!plan || plan === 'completo')) return true
+    if (isAdmin) {
+      // Dono do sistema na org Simples: o plano também é teto para ele,
+      // exceto Configurações (onde ele troca o plano).
+      if (module === 'settings') return true
+      return false
+    }
     if (allowedModules.includes('*')) return true
 
     if ((module === 'settings' || module === 'users') && user?.access_level === 'Socio') return true
@@ -87,10 +107,26 @@ export function usePermissions() {
       user?.access_level !== 'Autonomo'
     )
       return true
-    if (module.startsWith('dash_') && allowedModules.includes('dashboard')) return true
+    // dash_*: o perfil libera o grupo (via 'dashboard'), mas o plano da org
+    // continua sendo o teto — blocos exclusivos do Completo não aparecem no Simples.
+    if (module.startsWith('dash_') && allowedModules.includes('dashboard')) {
+      const roleList: string[] =
+        rolePerms[user?.access_level || 'Autonomo'] ||
+        defaultPerms[user?.access_level as keyof typeof defaultPerms] ||
+        []
+      const perfilLibera =
+        roleList.includes('*') ||
+        roleList.includes(module) ||
+        !roleList.some((m) => m.startsWith('dash_')) // perfil não lista dashes: herda do grupo
+      if (!perfilLibera) return false
+      return (
+        plan === 'completo' ||
+        SIMPLE_PLAN_EXTRAS.includes(module as (typeof SIMPLE_PLAN_EXTRAS)[number])
+      )
+    }
 
     return allowedModules.includes(module)
   }
 
-  return { hasAccess, rolePerms, isAdmin, loadingPerms }
+  return { hasAccess, rolePerms, isAdmin, isSystemOwner, loadingPerms }
 }

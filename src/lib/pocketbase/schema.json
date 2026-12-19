@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T14:10:39.327Z",
+  "generatedAt": "2026-12-19T17:37:32.849Z",
   "collections": [
     {
       "name": "users",
@@ -1848,6 +1848,13 @@
           "required": false,
           "system": false,
           "autodateTriggers": ["onCreate", "onUpdate"]
+        },
+        {
+          "name": "billing_plan",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": ["simples", "completo"]
         }
       ],
       "indexes": []

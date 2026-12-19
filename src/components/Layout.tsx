@@ -38,6 +38,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/hooks/use-auth'
 import { usePermissions } from '@/hooks/use-permissions'
+import { useOrgPlan, modulesForPlan } from '@/hooks/use-org-plan'
+import { PLAN_LABELS, type OrgPlan } from '@/lib/plan'
+import { PlanSelector } from '@/components/PlanSelector'
 import pb from '@/lib/pocketbase/client'
 import { useState, useEffect } from 'react'
 import { useToast } from '@/hooks/use-toast'
@@ -54,8 +57,11 @@ export default function Layout() {
   const [businessName, setBusinessName] = useState('')
   const [organization, setOrganization] = useState<any>(null)
 
-  const { hasAccess, isAdmin } = usePermissions()
+  const { hasAccess, isAdmin, isSystemOwner } = usePermissions()
+  const { plan, loadingPlan } = useOrgPlan()
   const canAccessSettings = isAdmin || hasAccess('settings')
+  const planAllows = (module: string) =>
+    !plan || plan === 'completo' || modulesForPlan(plan).includes(module)
 
   const [isProfileOpen, setIsProfileOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(() => {
@@ -160,7 +166,9 @@ export default function Layout() {
   ]
 
   const navItems = allNavItems.filter(
-    (item) => hasAccess(item.id) || isAdmin || (item.id === 'fila' && hasAccess('agenda')),
+    (item) =>
+      planAllows(item.id) &&
+      (hasAccess(item.id) || isAdmin || (item.id === 'fila' && hasAccess('agenda'))),
   )
 
   const currentPlan = user?.plan || 'Free'
@@ -247,7 +255,37 @@ export default function Layout() {
               {businessName}
             </div>
           )}
-          {!collapsed && organizationBadge}
+          {!collapsed && (
+            <div className="flex items-center gap-2 flex-wrap">
+              {organizationBadge}
+              <span
+                className={cn(
+                  'text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider border',
+                  plan === 'simples'
+                    ? 'border-amber-500/40 text-amber-600 dark:text-amber-400'
+                    : 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400',
+                )}
+              >
+                {loadingPlan ? '…' : plan === 'simples' ? 'PLANO SIMPLES' : 'PLANO COMPLETO'}
+              </span>
+            </div>
+          )}
+          {collapsed && (
+            <span
+              className={cn(
+                'size-2 rounded-full',
+                plan === 'simples' ? 'bg-amber-500' : 'bg-emerald-500',
+              )}
+              aria-label={
+                loadingPlan
+                  ? 'Carregando plano'
+                  : `Plano ${plan === 'simples' ? 'Simples' : 'Completo'}`
+              }
+              title={
+                loadingPlan ? 'Carregando…' : `Plano ${plan === 'simples' ? 'Simples' : 'Completo'}`
+              }
+            />
+          )}
         </SidebarHeader>
 
         <SidebarContent>
@@ -298,6 +336,11 @@ export default function Layout() {
             </Tooltip>
             <ThemeSelector className={cn('flex-1 justify-center', collapsed && 'flex-col')} />
           </div>
+          {isSystemOwner && !collapsed && (
+            <div className="pt-1">
+              <PlanSelector />
+            </div>
+          )}
           {user && !collapsed && (
             <div className="flex items-center gap-3">
               <Avatar className="h-9 w-9 shrink-0">
@@ -373,6 +416,11 @@ export default function Layout() {
                 )}
                 {organization && !businessName && (
                   <div className="flex items-center">{organizationBadge}</div>
+                )}
+                {isSystemOwner && (
+                  <div className="mt-2 w-full">
+                    <PlanSelector />
+                  </div>
                 )}
               </div>
 
@@ -455,7 +503,7 @@ export default function Layout() {
             )}
           </div>
           <span className="ml-auto text-xs border border-primary/20 px-1.5 py-0.5 rounded-md bg-primary/5">
-            {currentPlan}
+            {loadingPlan ? '…' : PLAN_LABELS[(plan || 'completo') as OrgPlan]}
           </span>
         </div>
 

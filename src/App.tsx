@@ -4,13 +4,15 @@ import { ThemeProvider } from '@/components/ThemeProvider'
 import { Toaster } from '@/components/ui/toaster'
 import './overrides.css'
 import { Toaster as Sonner } from '@/components/ui/sonner'
-import { toast } from 'sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 
 import Layout from './components/Layout'
 import { AuthProvider, useAuth } from '@/hooks/use-auth'
 import { usePermissions } from '@/hooks/use-permissions'
+import { useOrgPlan, modulesForPlan } from '@/hooks/use-org-plan'
+import { PlanBlocked } from '@/components/PlanBlocked'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
+import { toast } from 'sonner'
 
 import Login from './pages/Login'
 import RecuperarSenha from './pages/RecuperarSenha'
@@ -64,6 +66,8 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
 function RouteGuard({ module, children }: { module: string; children: React.ReactNode }) {
   const { hasAccess, isAdmin, loadingPerms } = usePermissions()
+  const { plan, loadingPlan } = useOrgPlan()
+  const planAllows = !plan || modulesForPlan(plan).includes(module)
 
   useEffect(() => {
     document.body.classList.add(`page-${module}`)
@@ -72,8 +76,14 @@ function RouteGuard({ module, children }: { module: string; children: React.Reac
     }
   }, [module])
 
-  if (loadingPerms && !isAdmin) {
+  if ((loadingPerms && !isAdmin) || loadingPlan) {
     return <PageLoadingFallback />
+  }
+
+  // Bloqueio por PLANO da organização: vale para todos (inclusive Admin/dono),
+  // exceto Configurações — é lá que o dono troca o plano.
+  if (!planAllows && module !== 'settings') {
+    return <PlanBlocked />
   }
 
   if (!isAdmin && !hasAccess(module)) {
