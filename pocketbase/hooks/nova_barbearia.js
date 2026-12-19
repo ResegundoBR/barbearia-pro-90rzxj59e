@@ -78,7 +78,7 @@ routerAdd(
 
     const baseUrl = String($os.getenv('SITE_URL') || '').replace(/\/+$/, '')
     const resetLink = baseUrl
-      ? baseUrl + '/#/reset-password?token=' + resetToken
+      ? baseUrl + '/reset-password?token=' + resetToken
       : '/reset-password?token=' + resetToken
 
     return e.json(200, {

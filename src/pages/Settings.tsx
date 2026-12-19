@@ -19,6 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { Link } from 'react-router-dom'
 import { Plus, Trash2, Edit } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 import {

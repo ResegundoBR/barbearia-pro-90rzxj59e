@@ -32,6 +32,7 @@ import ProdutosCategorias from './pages/ProdutosCategorias'
 import Fornecedores from './pages/Fornecedores'
 import FornecedorDetail from './pages/FornecedorDetail'
 import NotFound from './pages/NotFound'
+import NovaBarbearia from './pages/NovaBarbearia'
 
 function LoadingFallback() {
   return (
@@ -255,6 +256,14 @@ const App = () => (
                   element={
                     <RouteGuard module="users">
                       <UsersPage />
+                    </RouteGuard>
+                  }
+                />
+                <Route
+                  path="/nova-barbearia"
+                  element={
+                    <RouteGuard module="settings">
+                      <NovaBarbearia />
                     </RouteGuard>
                   }
                 />
