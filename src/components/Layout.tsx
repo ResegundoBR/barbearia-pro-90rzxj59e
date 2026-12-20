@@ -46,6 +46,9 @@ import { useToast } from '@/hooks/use-toast'
 import { Label } from '@/components/ui/label'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { ThemeSelector } from '@/components/ThemeSelector'
+import { useOnboarding } from '@/hooks/use-onboarding'
+import { OnboardingWizard } from '@/components/onboarding/OnboardingWizard'
+import { OnboardingMenuItem } from '@/components/onboarding/OnboardingMenuItem'
 
 export default function Layout() {
   const location = useLocation()
@@ -58,6 +61,7 @@ export default function Layout() {
 
   const { hasAccess, isAdmin } = usePermissions()
   const { plan, loadingPlan } = useOrgPlan()
+  const onboarding = useOnboarding()
   const canAccessSettings = isAdmin || hasAccess('settings')
   const planAllows = (module: string) =>
     !plan || plan === 'completo' || modulesForPlan(plan).includes(module)
@@ -291,6 +295,7 @@ export default function Layout() {
           <SidebarGroup>
             <SidebarGroupContent>
               <SidebarMenu>
+                <OnboardingMenuItem visible={onboarding.showBadge} variant="sidebar" />
                 {navItems.map((item) => {
                   const isActive =
                     location.pathname === item.url ||
@@ -415,6 +420,7 @@ export default function Layout() {
 
               <ScrollArea className="flex-1">
                 <div className="flex flex-col gap-1 p-2">
+                  <OnboardingMenuItem visible={onboarding.showBadge} variant="sheet" />
                   {navItems.map((item) => {
                     const isActive =
                       location.pathname === item.url ||
@@ -570,6 +576,8 @@ export default function Layout() {
             </div>
           </DialogContent>
         </Dialog>
+
+        <OnboardingWizard onboarding={onboarding} />
 
         <main className="flex-1 overflow-x-hidden overflow-y-auto p-4 md:p-6 pb-safe animate-fade-in w-full max-w-full">
           <Outlet />
